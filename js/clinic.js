@@ -1,17 +1,23 @@
 /* =========================================================
-   问诊服务地址（两个网页分开部署时用）
+   胃安 · 问诊连线配置
    ---------------------------------------------------------
-   留空 = 和页面同源：网页由问诊服务自己托管（推荐，最简单）。
+   默认（GitHub Pages 直接部署）：
+     mode: 'peer'  —— 两个网站直接部署就能连线。
+     医生端页面充当候诊台，两端通过 PeerJS 公共信令云握手，
+     订单、接诊、房间和视频信令都在两个浏览器之间完成；
+     视频画面是 WebRTC 点对点，不经过服务器。
+     旧版用的就是这种方式，不需要第三个「问诊服务」包。
 
-   如果用户端、医生端分别放在别的静态空间（比如 GitHub Pages、
-   校园服务器、Vercel），就填问诊服务的地址：
+   如果以后改用最终部署里的 Python / Node 问诊服务（WebSocket）：
+     mode: 'server'
+     base: 'https://你的问诊服务地址'      // http 页面也可以填 http://
+   填了 base 或网址后加 ?api=... 会自动切回 WebSocket 模式。
 
-     window.WA_CLINIC = {
-       base: 'https://clinic.example.com',   // 问诊服务（server.js）的地址
-       patientUrl: 'https://app.example.com' // 医生端用：用户端网址，可留空
-     };
-
-   也可以不改文件，直接在网址后加参数临时指定：
-     https://你的用户端/?api=https://clinic.example.com
+   注意：医生端与患者端的 deskId 必须一致。
    ========================================================= */
-window.WA_CLINIC = window.WA_CLINIC || { base: '', patientUrl: '' };
+window.WA_CLINIC = window.WA_CLINIC || {
+  mode: 'peer',                 // peer = 纯静态直连；server = 自建问诊服务
+  deskId: 'wsv-desk-weian-2026', // 医生端候诊台的 PeerJS 固定 id
+  base: '',                     // 问诊服务地址；peer 模式下留空
+  patientUrl: ''                // 医生端显示的患者端地址；留空自动判断
+};

@@ -14,7 +14,7 @@
   var rank = { green: 0, amber: 1, red: 2 };
 
   WA.triageCheck = function (result) {
-    if (!result || !window.fetch) return Promise.resolve(result);
+    if (!result || !window.fetch || window.WA_PEER_MODE) return Promise.resolve(result);
     var state = WA.state || {};
     var parts = [
       (state.mild && state.mild.description) || '',

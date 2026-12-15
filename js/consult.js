@@ -23,6 +23,8 @@
   /* 患者端自己的接口优先：页面由患者端后端托管时，医生/时段从它取；
      静态部署（GitHub Pages）下 404，再退回问诊服务。 */
   function fetchLocal(path) {
+    /* 纯静态 PeerJS 模式没有后端接口，直接用页面内置的医生 / 时段数据 */
+    if (window.WA_PEER_MODE) return Promise.reject(new Error('peer mode'));
     return fetch(path, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
@@ -350,7 +352,9 @@
         '<button type="button" class="btn btn-primary" data-od-pay="1"' + (S.net !== 'online' || S.paying ? ' disabled' : '') + '>' +
           (S.paying ? L('正在确认支付…', 'Confirming payment…') : L('确认支付 ¥', 'Pay ¥') + S.doctor.price) + '</button>' +
       '</div>' +
-      (S.net !== 'online' ? '<p class="od-netwarn">' + L('问诊服务还没连上。请用「启动问诊服务.bat」启动服务后刷新页面。', 'The clinic service is not connected. Start it with 启动问诊服务.bat, then reload.') + '</p>' : '');
+      (S.net !== 'online' ? '<p class="od-netwarn">' + (window.WA_PEER_MODE
+        ? L('信令还没连上。请检查网络后刷新页面；纯静态版不需要启动问诊服务。', 'Signalling is not connected. Check your network and reload; the static version needs no clinic server.')
+        : L('问诊服务还没连上。请启动本地服务后刷新页面。', 'The clinic service is not connected. Start the local service, then reload.')) + '</p>' : '');
   }
 
   function creatingHTML() {
@@ -544,7 +548,9 @@
     if (S.bookTimer) clearTimeout(S.bookTimer);
     S.bookTimer = setTimeout(function () {
       if (S.step === 'creating') {
-        S.bookError = L('服务没有响应。确认「启动问诊服务.bat」还在运行，然后重试。', 'No response from the clinic service. Make sure the server is running, then retry.');
+        S.bookError = window.WA_PEER_MODE
+          ? L('还没连上医生端 / 信令服务。请确认医生端页面已打开并检查网络，然后重试。', 'No connection to the doctor desk / signalling. Make sure the doctor page is open and check your network, then retry.')
+          : L('服务没有响应。请确认本地问诊服务还在运行，然后重试。', 'No response from the clinic service. Make sure the local service is running, then retry.');
         repaint();
       }
     }, 9000);
@@ -1150,10 +1156,12 @@
     loadLocal();
     loadDoctors();
     [0, 1, 2].forEach(loadSlots);
-    fetch(apiUrl('/api/health')).then(function (r) { return r.json(); }).then(function (info) {
-      if (info && info.httpsPort) S.httpsPort = info.httpsPort;
-      syncDock();
-    }).catch(function () { });
+    if (!window.WA_PEER_MODE) {
+      fetch(apiUrl('/api/health')).then(function (r) { return r.json(); }).then(function (info) {
+        if (info && info.httpsPort) S.httpsPort = info.httpsPort;
+        syncDock();
+      }).catch(function () { });
+    }
     /* 底部入口跟着页面状态走：语言选择页隐藏、进通话层隐藏、回来再出现 */
     /* 每 20 秒看一眼：到预约时间就自动进诊室，候诊页倒计时也跟着刷新 */
     setInterval(function () {
