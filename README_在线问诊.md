@@ -2,14 +2,14 @@
 
 ## GitHub Pages 部署（不需要后端）
 
-这个文件夹是**纯静态**的，可以直接上传到 GitHub Pages。患者端和医生端通过 PeerJS 公共信令云连接：
+这个文件夹是**纯静态**的，可以直接上传到 GitHub Pages。患者端和医生端通过 MQTT-over-WebSocket 公共信令连接：
 
 1. 用户端文件夹全部内容上传到患者端仓库（如 `12138chuan/user`）。
 2. 医生端文件夹全部内容上传到医生端仓库（如 `12138chuan/doc`）。
 3. 两边都开启 GitHub Pages，使用 **https** 地址打开。
 4. 两个文件夹的 `js/clinic.js` 必须保留同一个 `deskId`（默认 `wsv-desk-weian-2026`）。
 
-不需要启动问诊服务、不需要 Codespaces。医生端页面自己充当候诊台，订单保存在医生端浏览器的本机存储里；患者端通过 `https://` 连到它。需要联网才能访问 PeerJS 信令云。
+不需要启动问诊服务、不需要 Codespaces。医生端页面自己充当候诊台，订单保存在医生端浏览器的本机存储里；患者端通过 `https://` 连到它。需要联网才能访问 MQTT 信令服务器（默认 broker.emqx.io）。
 
 ## 入口与规则
 

@@ -23,7 +23,7 @@
   /* 患者端自己的接口优先：页面由患者端后端托管时，医生/时段从它取；
      静态部署（GitHub Pages）下 404，再退回问诊服务。 */
   function fetchLocal(path) {
-    /* 纯静态 PeerJS 模式没有后端接口，直接用页面内置的医生 / 时段数据 */
+    /* 纯静态 MQTT 模式没有后端接口，直接用页面内置的医生 / 时段数据 */
     if (window.WA_PEER_MODE) return Promise.reject(new Error('peer mode'));
     return fetch(path, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);

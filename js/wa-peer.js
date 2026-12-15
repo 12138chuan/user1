@@ -1,10 +1,10 @@
 /* =========================================================
-   胃安 · 纯静态直连（PeerJS 公共信令云）
+   胃安 · 纯静态直连（MQTT-over-WebSocket 公共信令）
    ---------------------------------------------------------
    用于 GitHub Pages 这种只能放静态文件的空间：
      · 医生端页面自己充当「候诊台」：订单、接诊、房间都存在
        医生端浏览器里（localStorage 可恢复）；
-     · 患者端通过 PeerJS 公共信令云连接到医生端的固定 peer id；
+     · 患者端通过公共 MQTT 服务器连接到医生端的固定 topic；
      · 视频画面仍由 wa-live.js 的 WebRTC Call 点对点传输。
    不需要第三个「问诊服务」包，和旧版一样直接部署两个网站就能用。
 
@@ -27,7 +27,7 @@
   if (conf.base) return;
   if (q && q.get('api')) return;
   if (typeof global.Peer !== 'function') {
-    if (global.console) console.warn('[wa-peer] peerjs.min.js 未加载，继续使用 WebSocket 模式');
+    if (global.console) console.warn('[wa-peer] mqtt.min.js / wa-mqtt-peer.js 未加载');
     return;
   }
 
