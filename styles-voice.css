@@ -1,0 +1,52 @@
+/* =========================================================
+   胃安 / Weisafety — v5.7 音色面板
+   ========================================================= */
+
+.voice-panel { display: flex; flex-direction: column; gap: 11px; }
+.voice-intro { font-size: 12px; line-height: 1.68; color: var(--ink-soft); }
+
+.voice-current {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 13px; border-radius: 16px;
+  background: var(--green-pale); border: 1px solid var(--green-soft);
+}
+.voice-current .vc-icon {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--green); color: #fff;
+}
+.voice-current .vc-icon .icon { width: 16px; height: 16px; }
+.voice-current > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.voice-current small { font-size: 10.5px; color: var(--green-mid); }
+.voice-current strong { font-size: 15px; color: var(--green-deep); line-height: 1.3; }
+
+.voice-sub { font-size: 11.5px; color: var(--muted); }
+.voice-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.voice-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-soft);
+  font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.voice-chip:hover { border-color: var(--line-strong); }
+.voice-chip.is-on { background: var(--green); border-color: var(--green); color: #fff; }
+.voice-chip i {
+  font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .04em;
+  padding: 1px 5px; border-radius: 999px;
+  background: var(--green-soft); color: var(--green-deep);
+}
+.voice-chip.is-on i { background: rgba(255, 255, 255, .22); color: #fff; }
+
+.voice-err {
+  font-size: 11px; line-height: 1.55; color: var(--red-deep);
+  background: var(--red-pale); border: 1px solid var(--red-soft);
+  border-radius: 12px; padding: 8px 10px;
+}
+
+.voice-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 2px; }
+.voice-note { font-size: 10px; line-height: 1.6; color: var(--muted-2); }
+
+body.dark .voice-current { background: rgba(47, 90, 74, .22); border-color: rgba(120, 180, 150, .3); }
+body.dark .voice-current strong { color: #cfe6d8; }
+body.dark .voice-chip { background: #1b211c; border-color: rgba(255, 255, 255, .1); color: #d8d3c6; }
+body.dark .voice-chip.is-on { background: var(--green); border-color: var(--green); color: #fff; }
+body.dark .voice-err { background: rgba(178, 58, 40, .18); border-color: rgba(178, 58, 40, .35); color: #f0c9c0; }

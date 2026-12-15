@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>胃安 · 地图接入自检</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles-map.css">
+<style>body { padding: 0; }</style>
+</head>
+<body>
+<div class="diag-page">
+  <p class="kicker">MAP SELF-CHECK</p>
+  <h1>地图接入自检</h1>
+  <p>这一页只做一件事：把「引擎能不能加载、key 有没有生效、能不能真的搜到东西」逐条测出来。
+     它不写入你的档案，也不动历史记录。</p>
+
+  <div class="diag-card">
+    <div class="diag-row"><b>构建</b><span id="d-build">—</span></div>
+    <div class="diag-row"><b>地图服务</b><span id="d-provider">—</span></div>
+    <div class="diag-row"><b>key</b><span id="d-key">—</span></div>
+    <div class="diag-row"><b>安全密钥</b><span id="d-jscode">—</span></div>
+    <div class="diag-row"><b>页面协议</b><span id="d-proto">—</span></div>
+    <div class="diag-row"><b>安全上下文</b><span id="d-secure">—</span></div>
+    <div class="diag-row"><b>浏览器定位</b><span id="d-geo">—</span></div>
+    <div class="diag-row"><b>搜索半径</b><span id="d-radius">—</span></div>
+  </div>
+
+  <div class="diag-banner" id="d-banner">点下面的按钮开始检测。整个过程大约 5–10 秒。</div>
+
+  <p style="margin-top:16px">
+    <button type="button" class="btn btn-primary" id="d-run">开始检测</button>
+    <a class="btn btn-ghost" href="index.html">返回应用</a>
+  </p>
+
+  <h2>检测结果</h2>
+  <div class="diag-card" id="d-results">
+    <div class="diag-row"><b>状态</b><span>还没有开始</span></div>
+  </div>
+
+  <h2>地图预览</h2>
+  <p>下面这块如果能看到街道和路名，说明图面正常。空白或灰块 = 脚本被拦 / key 无效 / 瓦片不通。</p>
+  <div class="diag-map" id="d-map"></div>
+
+  <h2>常见错误对照</h2>
+  <div class="diag-card">
+    <div class="diag-row"><b>INVALID_USER_KEY</b><span>key 写错或已删除</span></div>
+    <div class="diag-row"><b>INVALID_USER_SCODE</b><span>key 和安全密钥不是同一对</span></div>
+    <div class="diag-row"><b>USER_DOMAIN_ERROR</b><span>当前域名不在白名单；localhost 也要加</span></div>
+    <div class="diag-row"><b>USERKEY_PLAT_NOMATCH</b><span>这个 key 不是「Web端(JS API)」平台</span></div>
+    <div class="diag-row"><b>QUOTA_EXCEEDED</b><span>当天/当月配额用完，等次日或换套餐</span></div>
+    <div class="diag-row"><b>脚本超时</b><span>webapi.amap.com 被网络或代理拦截</span></div>
+    <div class="diag-row"><b>file:// 打开</b><span>定位与 fetch 会被浏览器禁用，请用本地服务器</span></div>
+  </div>
+
+  <p class="ms-note ms-note-soft" style="margin-top:18px">
+    本地起服务：在这个文件夹里执行 <code>python -m http.server 8794</code>，然后打开 http://127.0.0.1:8794/诊断.html 。
+  </p>
+</div>
+
+<script src="js/config.js"></script>
+<script>
+/* 自检页只需要极少量 WA 能力：引擎文件在运行时才调用它们 */
+window.WA = window.WA || {};
+WA.state = WA.state || { lang: 'zh', location: {}, profile: {}, settings: {} };
+WA.lang = function () { return 'zh'; };
+WA.L = function (zh, en) { return zh; };
+WA.esc = function (s) { return String(s == null ? '' : s); };
+WA.icon = function () { return ''; };
+WA.toast = function () {};
+</script>
+<script>
+/* 按 config 里的 build 选择引擎，两个版本共用这一页 */
+(function () {
+  var build = ((window.WA.CONFIG || {}).build || '').toLowerCase();
+  var file = build.indexOf('leaflet') >= 0 ? 'js/leaflet-map.js' : 'js/amap.js';
+  var s = document.createElement('script');
+  s.src = file;
+  s.async = false;
+  s.onerror = function () {
+    var b = document.getElementById('d-banner');
+    if (b) { b.className = 'diag-banner bad'; b.textContent = '找不到 ' + file + '，这个文件夹可能不是完整版本。'; }
+  };
+  document.head.appendChild(s);
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = function (id) { return document.getElementById(id); };
+  const CFG = window.WA.CONFIG || {};
+  const MAP = CFG.map || {};
+  const isLeaflet = (CFG.build || '').indexOf('leaflet') !== -1;
+  const amap = CFG.amap || {};
+  const leaf = CFG.leaflet || {};
+
+  function mask(s) {
+    s = String(s || '');
+    if (!s) return '（未填写）';
+    if (s.length <= 8) return s;
+    return s.slice(0, 4) + '…' + s.slice(-4) + '（共 ' + s.length + ' 位）';
+  }
+  function row(k, v, cls) {
+    return '<div class="diag-row"><b>' + k + '</b><span class="' + (cls || '') + '">' + v + '</span></div>';
+  }
+
+  /* 环境 */
+  $('d-build').textContent = CFG.build || '（未知）';
+  $('d-provider').textContent = isLeaflet ? 'OpenStreetMap + Leaflet（开源，免 key）' : '高德地图 JS API 2.0';
+  $('d-key').textContent = isLeaflet ? '不需要' : mask(amap.key);
+  $('d-jscode').textContent = isLeaflet ? '不需要' : mask(amap.securityJsCode);
+  $('d-proto').textContent = location.protocol;
+  $('d-secure').textContent = window.isSecureContext ? '是（https / localhost）' : '否（定位会被浏览器拒绝）';
+  $('d-geo').textContent = ('geolocation' in navigator) ? '支持' : '不支持';
+  $('d-radius').textContent = (MAP.radius || (isLeaflet ? 4000 : 5000)) + ' 米';
+
+  const results = [];
+  function log(name, ok, detail) {
+    results.push({ name: name, ok: ok, detail: detail || '' });
+  }
+  function renderResults() {
+    const el = $('d-results');
+    if (!el) return;
+    el.innerHTML = results.map(function (r) {
+      return row(r.name, (r.ok === true ? '<i class="diag-ok">通过</i>' : r.ok === false ? '<i class="diag-bad">失败</i>' : '<i class="diag-warn">提示</i>') +
+        (r.detail ? ' · ' + String(r.detail).replace(/[<>]/g, '') : ''));
+    }).join('') || row('状态', '没有结果');
+  }
+  function banner(cls, text) {
+    const b = $('d-banner');
+    if (!b) return;
+    b.className = 'diag-banner ' + cls;
+    b.textContent = text;
+  }
+
+  function waitForEngine(ms) {
+    return new Promise(function (resolve, reject) {
+      const t0 = Date.now();
+      (function tick() {
+        if (window.WA.MAPENGINE && typeof window.WA.MAPENGINE.selfTest === 'function') { resolve(); return; }
+        if (Date.now() - t0 > ms) { reject(new Error('引擎脚本没有出现：' + (isLeaflet ? 'js/leaflet-map.js' : 'js/amap.js'))); return; }
+        setTimeout(tick, 120);
+      })();
+    });
+  }
+
+  async function run() {
+    results.length = 0;
+    $('d-run').disabled = true;
+    $('d-run').textContent = '检测中…';
+    banner('', '正在检测，请稍候…');
+    renderResults();
+
+    try {
+      await waitForEngine(5000);
+      log('引擎脚本', true, isLeaflet ? 'leaflet-map.js' : 'amap.js');
+    } catch (err) {
+      log('引擎脚本', false, err.message);
+      renderResults();
+      banner('bad', '引擎脚本没加载出来，先看 Console 有没有 404。');
+      $('d-run').disabled = false; $('d-run').textContent = '重新检测';
+      return;
+    }
+
+    let test;
+    try {
+      test = await window.WA.MAPENGINE.selfTest();
+    } catch (err) {
+      test = { ok: false, status: 'exception', info: (err && err.message) || '' };
+    }
+    log('服务连通', !!test.ok, (test.status || '') + (test.info ? ' · ' + test.info : '') + (test.version ? ' · v' + test.version : '') + (test.address ? ' · ' + test.address : '') + (test.locateControl ? ' · 定位控件已加载' : ''));
+    if (isLeaflet && test.ok && test.locateControl === false) {
+      log('开源定位控件', false, 'leaflet.locatecontrol 没加载，实时跟随会退回浏览器原生 watch');
+    } else if (isLeaflet && test.ok) {
+      log('开源定位控件', true, 'leaflet.locatecontrol 可用');
+    }
+
+    /* 真建一张地图 */
+    const box = $('d-map');
+    let engine = null;
+    try {
+      box.innerHTML = '';
+      const ctx = {
+        lat: 31.2304, lng: 121.4737, accuracy: 30, dark: false, radius: MAP.radius || 5000,
+        onUser: function () {}, onPoi: function () {}, onError: function (m) { log('图面错误', false, m); renderResults(); },
+        onRoute: function () {}
+      };
+      engine = window.WA.MAPENGINE.create(box, ctx);
+      await new Promise(function (r) { setTimeout(r, 3200); });
+      const painted = box.querySelector('canvas, .leaflet-tile, img, .amap-container');
+      log('地图图面', !!painted, painted ? '已渲染出图面节点' : '没有画出图面（脚本或瓦片不通）');
+    } catch (err) {
+      log('地图图面', false, (err && err.message) || String(err));
+    }
+
+    /* 真搜一次 */
+    try {
+      if (engine && typeof engine.search === 'function') {
+        const list = await engine.search(isLeaflet ? 'hospital' : 'hospital', { lat: 31.2304, lng: 121.4737, radius: MAP.radius || 5000 });
+        log('附近检索', list.length > 0, '返回 ' + list.length + ' 条' + (list[0] ? '（第一条：' + list[0].name + '）' : ''));
+      }
+    } catch (err) {
+      log('附近检索', false, (err && err.message) || String(err));
+    }
+
+    renderResults();
+    const bad = results.filter(function (r) { return r.ok === false; }).length;
+    banner(bad ? 'bad' : 'ok', bad
+      ? '有 ' + bad + ' 项没通过。按上面的详情对照下面的错误表；多数是 key 平台/白名单/网络的问题。'
+      : '全部通过。地图已经可以在应用里用了（结果页 → 在地图上看附近医院）。');
+    $('d-run').disabled = false;
+    $('d-run').textContent = '重新检测';
+  }
+
+  $('d-run').addEventListener('click', run);
+})();
+</script>
+</body>
+</html>

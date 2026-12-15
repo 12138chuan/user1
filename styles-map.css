@@ -1,0 +1,277 @@
+/* =========================================================
+   胃安 / Weisafety — v5.6 地图弹层（两版共用）
+   ms- 前缀的样式全部新增，不改动原有规则。
+   依赖的变量都在 :root 里，跟随亮色 / 暗色主题。
+   ========================================================= */
+
+/* 第三方地图 SDK 的图片不能被全局 img{max-width:100%} 压扁 */
+.leaflet-container img,
+.leaflet-container .leaflet-tile { max-width: none !important; max-height: none !important; }
+.amap-container img { max-width: none !important; max-height: none !important; }
+.leaflet-container, .amap-container { font-family: var(--font-sans); background: var(--paper-3); }
+
+.ms-backdrop {
+  position: fixed; inset: 0; z-index: 120;
+  background: rgba(34, 29, 22, .55); backdrop-filter: blur(6px);
+  animation: overlayIn .2s ease both;
+}
+
+.ms-sheet {
+  /* 用 inset + margin:auto 居中，不用 transform：
+     modalIn 动画结束时会把 transform 复位成 none，
+     如果靠 transform 居中，桌面端会整体偏到右下角。 */
+  position: fixed; z-index: 121; inset: 0; margin: auto;
+  display: flex; flex-direction: column; overflow: hidden;
+  width: min(1180px, calc(100% - 32px)); height: min(88vh, 880px);
+  background: var(--paper-2); border-radius: 26px; box-shadow: var(--shadow-lg);
+  animation: msSheetIn .26s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes msSheetIn {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 头部 ---------- */
+.ms-top { padding: 18px 20px 10px; background: var(--paper-2); }
+.ms-head { display: flex; align-items: flex-start; gap: 12px; }
+.ms-head-copy { flex: 1 1 auto; min-width: 0; }
+.ms-head h2 {
+  font-family: var(--font-serif); font-size: clamp(21px, 4.4vw, 27px);
+  line-height: 1.16; letter-spacing: -.03em; color: var(--ink);
+}
+body[data-lang="en"] .ms-head h2 { font-family: var(--font-en); font-weight: 800; letter-spacing: -.04em; }
+.ms-sub { margin-top: 4px; font-size: 11px; color: var(--muted); line-height: 1.5; word-break: break-all; }
+.ms-close {
+  flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+  display: grid; place-items: center;
+}
+.ms-close:hover { color: var(--ink); border-color: var(--ink); }
+.ms-close .icon { width: 15px; height: 15px; }
+
+.ms-tools {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; margin-top: 12px;
+}
+.ms-chips { display: inline-flex; gap: 6px; padding: 3px; border-radius: 999px; background: var(--paper-3); }
+.ms-chip {
+  border: 0; background: transparent; color: var(--muted);
+  font-size: 12px; font-weight: 600; padding: 6px 13px; border-radius: 999px;
+  transition: background .16s ease, color .16s ease;
+}
+.ms-chip.is-on { background: var(--paper-2); color: var(--green-deep); box-shadow: var(--shadow-sm); }
+.ms-tools-right { display: inline-flex; gap: 6px; }
+.ms-tool {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-soft);
+  font-size: 11.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px;
+}
+.ms-tool .icon { width: 14px; height: 14px; }
+.ms-tool:hover { border-color: var(--line-strong); }
+.ms-tool.is-on { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* ---------- 主体 ---------- */
+.ms-body {
+  flex: 1 1 auto; min-height: 0; display: grid;
+  /* minmax(0, …) 不能省：中文长句没有空格，min-content 会把右侧栏撑宽，
+     把地图画布压到一半宽，高德按这个错误尺寸去算瓦片栅格，
+     结果就是地图右侧出现一条没有瓦片的空白。 */
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, .92fr);
+  border-top: 1px solid var(--line);
+}
+.ms-canvas-wrap { position: relative; min-width: 0; min-height: 0; background: var(--paper-3); overflow: hidden; }
+.ms-canvas { position: absolute; inset: 0; }
+.ms-canvas .leaflet-container { width: 100%; height: 100%; }
+
+.ms-overlay {
+  position: absolute; inset: 0; z-index: 6; display: grid; place-items: center;
+  background: rgba(246, 240, 228, .94); padding: 22px; text-align: center;
+}
+.ms-overlay:empty { display: none; }
+.ms-canvas-wrap.is-error .ms-canvas { visibility: hidden; }
+body.dark .ms-overlay { background: rgba(20, 23, 21, .94); }
+.ms-state { max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.ms-state strong { font-family: var(--font-serif); font-size: 17px; color: var(--ink); }
+.ms-state p { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+.ms-state-icon { color: var(--amber); display: grid; place-items: center; }
+.ms-state-icon .icon { width: 26px; height: 26px; }
+.ms-state-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.ms-hint { font-size: 10.5px; color: var(--muted-2); }
+.ms-spinner {
+  width: 26px; height: 26px; border-radius: 50%; display: block;
+  border: 2.5px solid var(--green-soft); border-top-color: var(--green);
+  animation: msSpin .9s linear infinite;
+}
+@keyframes msSpin { to { transform: rotate(360deg); } }
+.ms-empty {
+  padding: 22px 12px; text-align: center; font-size: 11.5px; color: var(--muted);
+  border: 1px dashed var(--line-strong); border-radius: 16px;
+}
+
+/* ---------- 列表 ---------- */
+.ms-side { min-width: 0; min-height: 0; overflow-y: auto; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 9px; -webkit-overflow-scrolling: touch; }
+.ms-list { display: flex; flex-direction: column; gap: 8px; counter-reset: none; }
+.ms-poi {
+  border: 1px solid var(--line); border-radius: 16px; background: var(--paper-2);
+  overflow: hidden; transition: border-color .16s ease, box-shadow .16s ease;
+}
+.ms-poi.is-active { border-color: var(--green); box-shadow: 0 0 0 2px rgba(47, 90, 74, .14); }
+.ms-poi-main {
+  display: flex; gap: 9px; width: 100%; text-align: left;
+  background: none; border: 0; padding: 10px 11px 7px;
+}
+.ms-rank {
+  flex: 0 0 auto; width: 21px; height: 21px; border-radius: 50%;
+  background: var(--green-soft); color: var(--green-deep);
+  font-size: 10.5px; font-weight: 700; display: grid; place-items: center; margin-top: 1px;
+}
+.ms-poi.is-active .ms-rank { background: var(--green); color: #fff; }
+.ms-poi-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-poi-copy strong { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+.ms-poi-copy small { font-size: 10.5px; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ms-poi-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted-2); margin-top: 1px; }
+.ms-poi-meta b { color: var(--green-mid); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ms-poi-meta i { font-style: normal; }
+.ms-poi-meta i.is-24 { color: var(--red); font-weight: 700; }
+.ms-poi-acts { display: flex; gap: 6px; padding: 0 11px 9px; }
+.ms-act {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft);
+  font-size: 10.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px;
+}
+.ms-act .icon { width: 12px; height: 12px; }
+.ms-act:hover { border-color: var(--green); color: var(--green-deep); }
+.ms-act.is-busy { opacity: .5; pointer-events: none; }
+
+/* ---------- 路线条 ---------- */
+.ms-route {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 11px; border-radius: 14px;
+  background: var(--green-pale); border: 1px solid var(--green-soft); color: var(--green-deep);
+}
+.ms-route .icon { width: 17px; height: 17px; }
+.ms-route > div { flex: 1 1 auto; display: flex; flex-direction: column; }
+.ms-route strong { font-size: 12.5px; }
+.ms-route span { font-size: 10.5px; color: var(--green-mid); }
+.ms-route-x { border: 0; background: none; color: var(--green-mid); display: grid; place-items: center; padding: 2px; }
+.ms-route-x .icon { width: 14px; height: 14px; }
+
+/* ---------- 页脚 ---------- */
+.ms-foot { margin-top: 4px; display: flex; flex-direction: column; gap: 5px; }
+.ms-note { font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+.ms-note-soft { color: var(--muted-2); }
+
+.ms-bar {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  padding: 9px 16px; border-top: 1px solid var(--line); background: var(--paper-2);
+  padding-bottom: calc(9px + var(--safe-bottom));
+}
+
+/* ---------- 地图上的点标记 ---------- */
+.ms-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(47, 90, 74, .16); }
+.ms-dot i {
+  width: 13px; height: 13px; border-radius: 50%; display: block;
+  background: var(--green); border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .3);
+}
+.ms-pin { position: relative; width: 28px; height: 34px; }
+.ms-pin::before {
+  content: ""; position: absolute; left: 4px; top: 0; width: 20px; height: 20px;
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: var(--red); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .32);
+}
+.ms-pin span {
+  position: absolute; left: 4px; top: 0; width: 20px; height: 20px;
+  display: grid; place-items: center; color: #fff; font-size: 10px; font-weight: 700;
+}
+.ms-info { display: flex; flex-direction: column; gap: 2px; max-width: 220px; padding: 2px; }
+.ms-info strong { font-size: 12.5px; color: var(--ink); line-height: 1.35; }
+.ms-info span { font-size: 10.5px; color: var(--muted); }
+.ms-info em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--green-mid); }
+
+/* Leaflet 控件与暗色 */
+.ms-locate-ctl { background: #fff; }
+.leaflet-control-locate a { border-radius: 4px; }
+.ms-dark-tiles .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
+.ms-dark-tiles .leaflet-control-attribution { background: rgba(20, 23, 21, .7); color: #cfcabb; }
+.ms-dark-tiles .leaflet-control-attribution a { color: #9fd0b9; }
+body.dark .ms-sheet { background: var(--paper-2); }
+body.dark .ms-tool { background: #20261f; border-color: rgba(255, 255, 255, .12); color: #d8d3c6; }
+body.dark .ms-chip.is-on { background: #20261f; color: #e9e4d6; }
+body.dark .ms-poi { background: #1b211c; border-color: rgba(255, 255, 255, .1); }
+body.dark .ms-act { background: #20261f; border-color: rgba(255, 255, 255, .1); color: #d8d3c6; }
+body.dark .ms-route { background: rgba(47, 90, 74, .22); border-color: rgba(120, 180, 150, .3); color: #cfe6d8; }
+body.dark .ms-dot i { border-color: #1b211c; }
+.amap-logo, .amap-copyright { opacity: .75; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .ms-sheet {
+    inset: 0; margin: 0; width: 100%; height: 100%;
+    height: 100dvh; max-height: none; border-radius: 0;
+    animation: none;
+  }
+  .ms-top { padding: 14px 14px 8px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+  .ms-head h2 { font-size: 20px; }
+  .ms-body { grid-template-columns: 1fr; grid-template-rows: 42vh minmax(0, 1fr); }
+  .ms-side { padding: 10px 12px 14px; }
+  .ms-bar { padding: 8px 12px calc(8px + var(--safe-bottom)); justify-content: space-between; }
+  .ms-chip { padding: 5px 11px; font-size: 11.5px; }
+  .ms-tool { padding: 5px 9px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .ms-tools { gap: 6px; }
+  .ms-body { grid-template-rows: 38vh minmax(0, 1fr); }
+}
+
+/* ---------- 大字模式：地图弹层不应被放大到溢出 ---------- */
+body.big-text .ms-sheet h2 { font-size: 24px; }
+body.big-text .ms-poi-copy strong { font-size: 15px; }
+body.big-text .ms-poi-copy small,
+body.big-text .ms-note { font-size: 12px; }
+
+/* ---------- 打印：地图不打印 ---------- */
+@media print {
+  .ms-backdrop, .ms-sheet { display: none !important; }
+}
+
+/* ---------- 诊断页 ---------- */
+.diag-page { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+.diag-page h1 { font-family: var(--font-serif); font-size: 30px; margin-bottom: 6px; }
+.diag-page h2 { font-family: var(--font-serif); font-size: 19px; margin: 26px 0 8px; }
+.diag-page p { font-size: 13px; color: var(--ink-soft); line-height: 1.7; }
+.diag-card { border: 1px solid var(--line); border-radius: 18px; background: var(--paper-2); padding: 16px 18px; margin-top: 12px; }
+.diag-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.diag-row:last-child { border-bottom: 0; }
+.diag-row b { flex: 0 0 132px; color: var(--muted); font-weight: 600; }
+.diag-row span { flex: 1 1 auto; word-break: break-all; color: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.diag-ok { color: var(--green); font-weight: 700; }
+.diag-bad { color: var(--red); font-weight: 700; }
+.diag-warn { color: var(--amber); font-weight: 700; }
+.diag-banner { padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.65; margin-top: 14px; }
+.diag-banner.ok { background: var(--green-pale); border: 1px solid var(--green-soft); color: var(--green-deep); }
+.diag-banner.bad { background: var(--red-pale); border: 1px solid var(--red-soft); color: var(--red-deep); }
+.diag-map { height: 320px; border-radius: 16px; overflow: hidden; margin-top: 12px; border: 1px solid var(--line); }
+
+/* ---------- 循环外放常驻条（v5.9.2） ---------- */
+.urgent-live {
+  display: none; position: fixed; z-index: 130;
+  left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  align-items: center; gap: 10px; padding: 11px 13px;
+  border-radius: 16px; background: #a63f2b; color: #fff;
+  box-shadow: 0 12px 30px rgba(120, 30, 18, .38);
+}
+.urgent-live.is-on { display: flex; animation: urgentIn .22s ease both; }
+@keyframes urgentIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.urgent-live .ul-dot {
+  flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%;
+  background: #ffd1c4; animation: livePulse 1.1s ease-in-out infinite;
+}
+.urgent-live .ul-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.urgent-live .ul-copy strong { font-size: 13.5px; line-height: 1.3; }
+.urgent-live .ul-copy small { font-size: 10.5px; line-height: 1.45; color: rgba(255, 255, 255, .82); }
+.urgent-live .ul-stop {
+  flex: 0 0 auto; border: 1px solid rgba(255, 255, 255, .55);
+  background: rgba(255, 255, 255, .16); color: #fff;
+  font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 999px;
+}
+.urgent-live .ul-stop:hover { background: rgba(255, 255, 255, .28); }

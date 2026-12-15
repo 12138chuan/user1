@@ -1,0 +1,149 @@
+/* =========================================================
+   胃安 / Weisafety — v5.8 深色模式对比度修正
+   ---------------------------------------------------------
+   问题：原暗色主题把 --green-deep 翻成浅绿（#a3d4bc）、
+   --paper-2 翻成深色（#1b211d），但有一批元素是照浅色模式
+   「浅底 + 深字」写死的（rgba(255,251,243,.7) 的半透明底、
+   var(--red-deep) 的徽标底等）。翻转之后变成「浅底 + 浅字」，
+   实测对比度掉到 1.03–1.54，字几乎看不见（WCAG 要 4.5）。
+
+   做法：不重做主题，只覆盖「翻错的那几类」。全部带 body.dark 前缀，
+   并且用 !important 压过原规则里更高的选择器权重——这个文件就是
+   专门用来盖的，不加 !important 会反复被原有优先级挡住。
+   ========================================================= */
+
+body.dark {
+  --muted-2: #9a9282 !important;   /* 原 #7f7868 在 #141715 上只有 4.12 */
+}
+
+/* ---------- 1. 原本「深绿底 + 浅字」的卡片，暗色里保持深底 ---------- */
+body.dark .companion,
+body.dark .name-card,
+body.dark .em-breath-card,
+body.dark .onboarding-banner,
+body.dark .thirty-card,
+body.dark .emergency-preview,
+body.dark .launch {
+  background: #1e2a24 !important;
+  color: #ece7db !important;
+  border-color: rgba(163, 212, 188, .2) !important;
+}
+body.dark .thirty-card { background: linear-gradient(160deg, #1e2a24, #182219) !important; }
+
+body.dark .companion .micro-note,
+body.dark .companion p,
+body.dark .name-card p,
+body.dark .em-breath-card p,
+body.dark .onboarding-banner p,
+body.dark .thirty-head p,
+body.dark .thirty-step p { color: rgba(255, 255, 255, .76) !important; }
+body.dark .thirty-step small,
+body.dark .thirty-dims span { color: rgba(255, 255, 255, .58) !important; }
+body.dark .thirty-head strong,
+body.dark .thirty-step strong { color: #ece7db !important; }
+
+/* ---------- 2. 浅色半透明的小控件，改成深色半透明 ---------- */
+body.dark .lang-chip,
+body.dark .mini-btn,
+body.dark .entry-badge,
+body.dark .ep-badge,
+body.dark .ub-time,
+body.dark .cluster-icon,
+body.dark .pp-icon,
+body.dark .map-coords,
+body.dark .address-loc,
+body.dark .el-actions .mini-btn {
+  background: rgba(255, 255, 255, .08) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--ink-soft) !important;
+}
+body.dark .lang-chip:hover { color: #ece7db !important; border-color: #8fc4a9 !important; }
+
+/* 徽标保留各自的彩色文字，只换底 */
+body.dark .entry-danger .entry-badge { color: var(--red-deep) !important; }
+body.dark .entry-warm .entry-badge { color: var(--amber-deep) !important; }
+body.dark .entry-calm .entry-badge { color: #8fc4a9 !important; }
+body.dark .ep-badge { color: var(--amber-deep) !important; }
+
+/* ---------- 3. 急救页：红系底色在暗色里也翻成了浅红 ---------- */
+/* .emergency-bar 本身是 background: var(--red-deep)，暗色下 --red-deep 变浅红，
+   于是整条「浅红底 + 浅字」。要修的是父级，不是子元素。 */
+body.dark .emergency-bar {
+  background: #7d2f20 !important;
+  color: #fff3ef !important;
+  border: 1px solid rgba(240, 165, 149, .35);
+}
+body.dark .em-badge,
+body.dark .em-timer { background: transparent !important; color: #ffd9cf !important; }
+body.dark .emergency-bar .bigtext-btn {
+  background: rgba(255, 255, 255, .14) !important;
+  border-color: rgba(255, 255, 255, .34) !important;
+  color: #fff !important;
+}
+body.dark .bigtext-btn.is-on { background: #fff !important; color: #8b281a !important; }
+body.dark .call-button { background: #a63f2b !important; }
+body.dark .call-button strong,
+body.dark .call-contact strong { color: #fff !important; }
+body.dark .call-button small { color: rgba(255, 255, 255, .88) !important; }
+body.dark #breath-label { color: #ece7db !important; }
+body.dark .em-ready.is-ready { color: #8fc4a9 !important; }
+
+/* ---------- 4. 档案页：固定底栏写死浅色 ---------- */
+body.dark .profile-sticky-inner {
+  background: var(--paper-2) !important;
+  border-color: var(--line) !important;
+}
+body.dark .ep-grid small { color: rgba(255, 255, 255, .76) !important; }
+body.dark .address-loc > span { color: #cec7b7 !important; }
+
+/* ---------- 5. 用 --green 当文字的地方，统一提亮到 ≥4.5 ---------- */
+body.dark .hero-card-status,
+body.dark .hero-card-status.is-ready,
+body.dark .hero-card-top span,
+body.dark .home-location-action,
+body.dark .nearby-loc,
+body.dark .doctor-tip strong,
+body.dark .form-flag,
+body.dark .med-group-label,
+body.dark .tcm-grid h3,
+body.dark .position-visual span,
+body.dark .emergency-loc .el-top strong,
+body.dark #loc-region,
+body.dark .diff-row span:last-child,
+body.dark .kb-stats b,
+body.dark .team-card strong,
+body.dark .about-lead,
+body.dark .hero-sub,
+body.dark .range-labels strong,
+body.dark .pain-score strong,
+body.dark .entry-foot {
+  color: #8fc4a9 !important;
+}
+body.dark .text-link:not(.light) { color: #8fc4a9 !important; }
+body.dark .text-link:not(.light):hover { color: #b6dfc9 !important; }
+
+/* ---------- 6. 灰字：原来用 --muted-2，暗底上偏暗 ---------- */
+body.dark .rt-foot small,
+body.dark .version-line,
+body.dark .home-footer span,
+body.dark .med-chip small { color: #a29a89 !important; }
+body.dark .med-chip small { color: #e0a294 !important; }   /* “可能伤胃”这类警示，用浅红 */
+
+/* 危险操作 / 优先级标签：白字压在 --red 上，暗色里 --red 偏亮 */
+body.dark .settings-row.danger .icon,
+body.dark .settings-row.danger strong { color: #e0a294 !important; }
+body.dark .cluster-priority { background: #a63f2b !important; color: #fff !important; }
+
+/* ---------- 7. 第三方地图控件：不要继承站点的浅色文字 ---------- */
+/* 比例尺自带浅灰底，字要深；版权字压在深色地图上，字要浅 */
+body.dark .amap-container .amap-scale-text { color: #1b211d !important; }
+body.dark .amap-container .amap-copyright,
+body.dark .amap-container .amap-copyright a { color: #d8d3c6 !important; }
+body.dark .amap-container .amap-logo { opacity: .9; }
+
+/* ---------- 8. 打印：不受影响 ---------- */
+@media print {
+  body.dark .companion,
+  body.dark .name-card,
+  body.dark .thirty-card { background: #fff !important; color: #000 !important; }
+}

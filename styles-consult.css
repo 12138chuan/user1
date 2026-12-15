@@ -1,0 +1,339 @@
+/* =========================================================
+   胃安 — 在线医生（用户端）
+   结果页入口卡 + 档位面板 + 视频面诊全屏层
+   ========================================================= */
+
+/* ---------- 结果页卡片 ---------- */
+.online-doc {
+  margin-top: 10px; padding: 15px; border-radius: 18px;
+  background: linear-gradient(160deg, #1f2b24, #18221c);
+  color: var(--paper-2); border: 1px solid rgba(163, 212, 188, .22);
+}
+.od-head { display: flex; align-items: flex-start; gap: 11px; }
+.od-ico {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .1); color: #cfe6d8;
+}
+.od-ico .icon { width: 20px; height: 20px; }
+.od-head h2 { font-family: var(--font-serif); font-size: 18px; line-height: 1.25; }
+.od-head p { margin-top: 3px; font-size: 11.5px; line-height: 1.6; color: rgba(255, 251, 243, .72); }
+.od-cta {
+  margin-top: 12px; display: flex; align-items: center; gap: 8px; width: 100%;
+  justify-content: space-between; padding: 11px 14px; border-radius: 14px;
+  background: var(--green); color: #fff; border: 0; font-size: 13.5px; font-weight: 600;
+}
+.od-cta span.price { font-size: 12px; opacity: .82; font-weight: 500; }
+.od-foot { margin-top: 8px; font-size: 10px; color: rgba(255, 251, 243, .5); line-height: 1.5; }
+
+/* ---------- 档位面板 ---------- */
+.od-panel { display: flex; flex-direction: column; gap: 9px; }
+.od-intro { font-size: 12.5px; line-height: 1.65; color: var(--ink-soft); }
+.od-tier {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 13px; border-radius: 16px; border: 1px solid var(--line);
+  background: var(--paper-2); transition: border-color .16s ease, background .16s ease;
+}
+.od-tier.is-on { border-color: var(--green); background: var(--green-pale); box-shadow: 0 0 0 2px rgba(47, 90, 74, .12); }
+.od-tier-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.od-tier-main strong { font-size: 13.5px; }
+.od-tier-main small { font-size: 11px; color: var(--muted); line-height: 1.45; }
+.od-tier-price { font-family: var(--font-serif); font-size: 19px; color: var(--green-deep); }
+.od-note { font-size: 10.5px; color: var(--muted-2); line-height: 1.55; }
+.od-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap; }
+
+/* ---------- 通话全屏 ---------- */
+.odc {
+  position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column;
+  background: #10140f; color: #f4f1e8;
+  /* 不做整层淡入：手机切后台再回来时动画可能停在第一帧，视频层会变透明 */
+}
+.odc-top {
+  display: flex; align-items: center; gap: 8px; padding: 14px 16px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px)); font-size: 13px;
+}
+.odc-top .spacer { flex: 1 1 auto; }
+.odc-top span:last-child { font-variant-numeric: tabular-nums; opacity: .8; }
+.odc-stage { position: relative; flex: 1 1 auto; overflow: hidden; }
+.odc-remote { position: absolute; inset: 0; display: grid; place-items: center; background: #1b221c; }
+.odc-remote video { width: 100%; height: 100%; object-fit: cover; }
+.odc-local {
+  position: absolute; right: 14px; top: 14px; width: 106px; height: 142px;
+  border-radius: 14px; overflow: hidden; background: #232b25;
+  border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 8px 22px rgba(0, 0, 0, .4);
+}
+.odc-local video { width: 100%; height: 100%; object-fit: cover; }
+.odc-wait { text-align: center; padding: 26px; }
+.odc-wait strong { display: block; font-size: 15px; margin: 12px 0 4px; }
+.odc-wait p { font-size: 11.5px; opacity: .66; }
+.odc-room {
+  display: inline-block; margin-top: 6px; padding: 9px 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, .1); font-size: 20px; letter-spacing: .22em; font-weight: 700;
+}
+.odc-spin {
+  display: inline-block; width: 26px; height: 26px; border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, .22); border-top-color: #cfe6d8;
+  animation: odcSpin .9s linear infinite;
+}
+@keyframes odcSpin { to { transform: rotate(360deg); } }
+.odc-bar {
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  padding: 20px 16px calc(34px + env(safe-area-inset-bottom, 0px));
+}
+.odc-btn {
+  width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .1); color: #fff; display: grid; place-items: center; position: relative;
+}
+.odc-btn small { position: absolute; bottom: -18px; font-size: 9.5px; opacity: .68; white-space: nowrap; }
+.odc-btn.is-off { background: rgba(255, 255, 255, .9); color: #10140f; }
+.odc-btn.hangup { background: #b23a28; border-color: #b23a28; }
+.odc-btn .icon { width: 22px; height: 22px; }
+
+body.dark .od-tier { background: #1b211c; border-color: rgba(255, 255, 255, .1); }
+body.dark .od-tier.is-on { background: rgba(47, 90, 74, .22); border-color: rgba(120, 180, 150, .35); }
+body.dark .online-doc { background: linear-gradient(160deg, #1c2721, #161f19); }
+
+@media (min-width: 720px) {
+  .odc-local { width: 160px; height: 210px; }
+}
+
+/* =========================================================
+   预约流程（v6）：选医生 → 选时间 → 支付 → 诊室号 → 视频
+   ========================================================= */
+
+/* ---------- 步骤条 ---------- */
+.od-steps { display: flex; align-items: center; gap: 4px; margin: 2px 0 12px; }
+.od-step { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted-2); white-space: nowrap; }
+.od-step i {
+  width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center;
+  font-style: normal; font-size: 10px; background: var(--paper-3); color: var(--muted);
+}
+.od-step.is-on { color: var(--green-deep); font-weight: 700; }
+.od-step.is-on i { background: var(--green); color: #fff; }
+.od-step.is-done { color: var(--green-mid); }
+.od-step.is-done i { background: var(--green-soft); color: var(--green-deep); }
+.od-step-line { flex: 1 1 auto; height: 1px; background: var(--line); min-width: 8px; }
+
+/* ---------- 医生卡 ---------- */
+.od-doc-list { display: flex; flex-direction: column; gap: 8px; }
+.od-doc {
+  display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+  padding: 12px 13px; border-radius: 16px; border: 1px solid var(--line);
+  background: var(--paper-2); transition: border-color .16s ease, background .16s ease;
+}
+.od-doc.is-on { border-color: var(--green); background: var(--green-pale); box-shadow: 0 0 0 2px rgba(47, 90, 74, .12); }
+.od-avatar {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--doc, var(--green)); color: #fff; font-family: var(--font-serif); font-size: 19px; font-weight: 700;
+}
+.od-avatar.sm { width: 32px; height: 32px; border-radius: 10px; font-size: 15px; }
+.od-doc-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.od-doc-line { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.od-doc-line strong { font-size: 14.5px; }
+.od-doc-title { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 6px; }
+.od-doc-tags { font-size: 11px; color: var(--ink-soft); }
+.od-doc-meta { font-size: 10.5px; color: var(--muted-2); line-height: 1.45; }
+.od-doc-price { text-align: right; flex: 0 0 auto; }
+.od-doc-price b { display: block; font-family: var(--font-serif); font-size: 19px; color: var(--green-deep); line-height: 1.1; }
+.od-doc-price small { font-size: 9.5px; color: var(--muted-2); }
+
+.od-doctor-strip {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 13px;
+  background: var(--green-pale); border: 1px solid var(--green-soft); margin-bottom: 10px;
+}
+.od-doctor-strip strong { display: block; font-size: 12.5px; }
+.od-doctor-strip small { font-size: 10.5px; color: var(--muted); }
+
+/* ---------- 日期 / 时段 ---------- */
+.od-days { display: flex; gap: 6px; margin-bottom: 10px; }
+.od-day {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 6px 4px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--paper-2); color: var(--ink-soft); text-align: center;
+}
+.od-day b { font-size: 11.5px; font-weight: 600; line-height: 1.2; }
+.od-day small { font-size: 9px; opacity: .62; white-space: nowrap; }
+.od-day.is-on { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+.od-day.is-on small { opacity: .88; }
+
+.od-immediate {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 11px 13px; border-radius: 15px; border: 1px dashed var(--line-strong); background: var(--paper-2);
+}
+.od-immediate.is-on { border-style: solid; border-color: var(--green); background: var(--green-pale); }
+.od-immediate span:first-child { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+.od-immediate strong { font-size: 13px; }
+.od-immediate small { font-size: 10.5px; color: var(--muted); }
+.od-immediate-tag { font-size: 9.5px; color: var(--green-deep); background: var(--green-soft); border-radius: 999px; padding: 2px 7px; }
+
+.od-label { margin: 14px 0 7px; font-size: 11px; color: var(--muted); }
+.od-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.od-slot {
+  padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper-2);
+  font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.od-slot.is-on { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+.od-empty { grid-column: 1 / -1; font-size: 11px; color: var(--muted-2); padding: 6px 0; }
+
+/* ---------- 支付 ---------- */
+.od-sum {
+  border: 1px solid var(--line); border-radius: 15px; background: var(--paper-2);
+  padding: 4px 13px; margin-bottom: 11px;
+}
+.od-sum > div { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 12px; }
+.od-sum > div:last-child { border-bottom: 0; }
+.od-sum span { color: var(--muted); flex: 0 0 62px; }
+.od-sum strong { font-weight: 600; }
+.od-sum-total strong { font-family: var(--font-serif); font-size: 20px; color: var(--green-deep); }
+
+.od-pay-methods { display: flex; gap: 8px; margin-bottom: 10px; }
+.od-pay-method {
+  flex: 1 1 0; text-align: center; padding: 9px 6px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--paper-2); font-size: 12px; color: var(--muted);
+}
+.od-pay-method.is-on { border-color: var(--green); color: var(--green-deep); font-weight: 700; background: var(--green-pale); }
+.od-guarantee { font-size: 10.5px; line-height: 1.6; color: var(--muted-2); }
+.od-netwarn { margin-top: 8px; font-size: 10.5px; color: var(--red); line-height: 1.5; }
+
+/* ---------- 创建诊室 ---------- */
+.od-creating { text-align: center; padding: 26px 12px; }
+.od-creating strong { display: block; font-size: 14px; margin: 12px 0 4px; }
+.od-creating p { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+.od-bookerr { color: var(--red) !important; margin-top: 10px !important; }
+.od-creating .btn { margin-top: 14px; }
+
+/* ---------- 候诊 / 诊室号 ---------- */
+.od-roomcard {
+  text-align: center; padding: 16px 14px 14px; border-radius: 18px;
+  background: linear-gradient(160deg, #1f2b24, #18221c); color: var(--paper-2);
+  border: 1px solid rgba(163, 212, 188, .22); margin-bottom: 10px;
+}
+.od-roomcard-kicker { font-size: 9px; letter-spacing: .22em; color: rgba(255, 251, 243, .5); }
+.od-roomcode {
+  margin: 4px 0 8px; font-family: var(--font-serif); font-size: 34px; letter-spacing: .16em;
+  font-variant-numeric: tabular-nums; color: #e9f2e9;
+}
+.od-roomcard p { font-size: 10.5px; line-height: 1.6; color: rgba(255, 251, 243, .62); }
+.od-copy {
+  margin-top: 10px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .26);
+  background: rgba(255, 255, 255, .1); color: #fff; font-size: 11.5px;
+}
+.od-status {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 13px; border-radius: 13px;
+  font-size: 12.5px; font-weight: 600; margin-bottom: 10px;
+}
+.od-status.wait { background: var(--amber-pale); color: var(--amber-deep); }
+.od-status.ok { background: var(--green-pale); color: var(--green-deep); }
+.od-status.muted { background: var(--paper-3); color: var(--muted); }
+.od-status small { font-weight: 400; font-size: 10px; opacity: .8; width: 100%; }
+.od-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgba(183, 122, 36, .14); animation: odPulse 1.6s ease-in-out infinite; }
+@keyframes odPulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+/* ---------- 结束 ---------- */
+.od-done { text-align: center; padding: 14px 4px 4px; }
+.od-done-ico {
+  width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--green-pale); color: var(--green-deep); font-size: 26px;
+}
+.od-done h3 { font-family: var(--font-serif); font-size: 18px; }
+.od-done > p { font-size: 12px; color: var(--muted); line-height: 1.65; margin: 6px 0 14px; }
+
+/* ---------- 浮动诊室入口 ---------- */
+.od-chip {
+  position: fixed; right: 14px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 120;
+  display: flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px;
+  background: #1f2b24; color: #f0f6ef; border: 1px solid rgba(163, 212, 188, .3);
+  font-size: 11.5px; box-shadow: 0 10px 26px rgba(18, 26, 21, .32);
+}
+.od-chip-dot { width: 7px; height: 7px; border-radius: 50%; background: #8fd0aa; box-shadow: 0 0 0 3px rgba(143, 208, 170, .2); animation: odPulse 1.8s ease-in-out infinite; }
+
+/* ---------- 通话补充 ---------- */
+.odc-tip { margin-top: 12px; font-size: 10.5px; line-height: 1.6; opacity: .55; max-width: 260px; }
+.odc-retry { display: none; margin-top: 14px; color: #fff; border-color: rgba(255, 255, 255, .3); }
+.odc-retry .icon { width: 15px; height: 15px; }
+
+body.dark .od-doc, body.dark .od-slot, body.dark .od-day, body.dark .od-sum,
+body.dark .od-pay-method, body.dark .od-immediate { background: #1b211c; border-color: rgba(255, 255, 255, .1); }
+body.dark .od-doc.is-on, body.dark .od-immediate.is-on { background: rgba(47, 90, 74, .22); }
+body.dark .od-doctor-strip { background: rgba(47, 90, 74, .22); border-color: rgba(120, 180, 150, .3); }
+body.dark .od-step i { background: #2a332c; }
+
+/* 手机用 http 打开时的提示条（摄像头被浏览器禁用） */
+.od-netbar {
+  border: 1px solid var(--amber-soft); background: var(--amber-pale); color: var(--amber-deep);
+  border-radius: 13px; padding: 9px 11px; margin-bottom: 10px; font-size: 10.5px; line-height: 1.6;
+}
+.od-netbar strong { display: block; font-size: 11.5px; margin-bottom: 2px; }
+.od-netbar a { color: var(--green-deep); font-weight: 700; word-break: break-all; }
+body.dark .od-netbar { background: rgba(183, 122, 36, .18); border-color: rgba(183, 122, 36, .35); color: #e9c98f; }
+
+/* 直连 / 中继 标记 */
+.odc-net { font-size: 9.5px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.14); color: #dfe9df; letter-spacing: .04em; }
+.odc-net.is-relay { background: rgba(217,160,91,.28); color: #f3d9b5; }
+.odc-net:empty { display: none; }
+
+/* =========================================================
+   底部「在线医生」常驻入口（可从这里回到诊室）
+   ========================================================= */
+.od-dock {
+  position: fixed; left: 12px; right: 12px;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  z-index: 90; display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px 9px 12px; text-align: left;
+  border: 1px solid rgba(163, 212, 188, .28); border-radius: 16px;
+  background: linear-gradient(160deg, #22322a, #18241d);
+  color: #f2f7f1; box-shadow: 0 12px 30px rgba(18, 26, 21, .28);
+  animation: odDockIn .22s ease both;
+}
+@keyframes odDockIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.od-dock-ico {
+  flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .1); color: #cfe6d8;
+}
+.od-dock-ico .icon { width: 19px; height: 19px; }
+.od-dock-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.od-dock-main strong { font-size: 12.5px; font-weight: 700; }
+.od-dock-main small {
+  font-size: 10px; opacity: .66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.od-dock-btn {
+  flex: 0 0 auto; font-size: 11px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+  background: var(--green); color: #fff;
+}
+body.has-od-dock .screen { padding-bottom: 104px; }
+body.emergency-bigtext .od-dock { display: none !important; }
+
+/* 语言选择页 / 通话层里不显示底部入口 */
+body:has(.gate) .od-dock,
+body:has(#odc) .od-dock { display: none; }
+
+/* 有底部入口时，toast 往上挪，别盖住它 */
+body.has-od-dock .toast-root { bottom: 146px; }
+
+/* 已有诊室号：重新进入 */
+.od-roomjoin {
+  display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px;
+  border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted);
+}
+.od-roomjoin span { flex: 0 0 auto; }
+.od-roomjoin input {
+  flex: 1 1 auto; min-width: 0; border: 1px solid var(--line-strong); border-radius: 10px;
+  padding: 8px 10px; background: var(--paper-2); font: inherit; letter-spacing: .18em; color: var(--ink);
+}
+.od-roomjoin button {
+  flex: 0 0 auto; border: 1px solid var(--green); background: var(--green); color: #fff;
+  border-radius: 10px; padding: 8px 12px; font-size: 11.5px; font-weight: 600;
+}
+
+
+/* 通话：iOS 自动播放兜底按钮 / 无画面提示 */
+.odc-tap {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6;
+  border: 0; border-radius: 999px; padding: 11px 18px;
+  background: rgba(31, 58, 50, .88); color: #fff; font-size: 13px; font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35); cursor: pointer;
+}
+.odc-notip {
+  position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; z-index: 5;
+  text-align: center; font-size: 11.5px; color: #F3EEE2;
+  background: rgba(0, 0, 0, .38); padding: 5px 8px;
+}
