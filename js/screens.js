@@ -224,7 +224,7 @@
         visual +
         (step === 0 ? locationCard : consentCard) +
       '</div>' +
-      '<footer class="setup-footer">' + L('胃安 · 判断要不要就医，再决定去哪一科。', 'Weisafety · decide whether to seek care, then where.') + '</footer>' +
+      '<footer class="setup-footer">' + L('胃安 · 胃部安全中医辅助平台，再决定去哪一科。', 'Weisafety · decide whether to seek care, then where.') + '</footer>' +
     '</div>';
   };
 
@@ -265,7 +265,7 @@
       '<header class="triage-head">' +
         '<button type="button" class="back-link" data-action="home">' + icon('back') + L('回首页', 'Home') + '</button>' +
         kicker(L('开始判断', 'START')) +
-        '<h1>' + L('先看有没有危险信号', 'First, check for danger signs') + '</h1>' +
+        '<h1>' + L('筛查危险信号', 'Screen for danger signs') + '</h1>' +
         '<p>' + L('不确定选哪个？选“今天很难受，想知道看哪科”，它会先帮你排除危险信号。选错可以随时返回。', 'Not sure? Choose “Very uncomfortable today” — it screens for danger signs first. You can go back any time.') + '</p>' +
       '</header>' +
       pathEntries() +
@@ -334,12 +334,12 @@
     const hero = '<section class="home-hero">' +
       '<div class="hero-copy">' +
         kicker(L('胃部不适 · 就医参考', 'STOMACH SYMPTOMS · CARE GUIDE')) +
-        '<h1 class="hero-title">' + L('判断要不要就医', 'Should you seek care?') + '</h1>' +
+        '<h1 class="hero-title">' + L('胃部安全中医辅助平台', 'Stomach safety platform') + '</h1>' +
         '<p class="hero-sub">' + L('从危险信号，到科室和时间安排。', 'From danger signs to the right clinic.') + '</p>' +
-        '<p class="hero-lead">' + L('回答一组问题，得到三件事：现在是否属于急症、该今天还是这周就医、挂哪个科。', 'Answer a set of questions to get three things: whether this needs emergency care now, whether to go today or this week, and which clinic to book.') + '</p>' +
+        '<p class="hero-lead">' + L('做完本次判断你将得到：现在是否属于急症、该今天还是这周就医、挂哪个科。', 'After this check you will get: whether this needs emergency care now, whether to go today or this week, and which clinic to book.') + '</p>' +
         '<div class="hero-actions">' +
           '<button type="button" class="btn btn-primary btn-large" data-action="triage">' + L('开始判断', 'Start the check') + icon('arrow') + '</button>' +
-          '<button type="button" class="text-link" data-action="nav" data-nav="about">' + L('它是怎么判断的', 'How it decides') + '</button>' +
+          '<button type="button" class="text-link" data-action="nav" data-nav="about">' + L('关于我们', 'About us') + '</button>' +
         '</div>' +
         '<div class="hero-meta"><span>' + icon('alert') + L('8 条危险信号', '8 danger signs') + '</span><span>' + icon('shield') + L('不抽血 · 不拍片 · 档案存本机', 'No blood test · No scan · file stays local') + '</span></div>' +
       '</div>' +
@@ -816,18 +816,10 @@
           '<label class="check-row"><input type="checkbox"><span class="fake-check">' + icon('check') + '</span><span><strong>' + L('把媒体音量开到最大', 'Turn the media volume all the way up') + '</strong><small>' + L('用手机侧键；声音小，120 听不清。', 'Use the side buttons — if it is quiet, 120 cannot hear it.') + '</small></span></label>' +
         '</section>' +
           '<p class="em-region">' + L('急救 120 / 999 / 119 · 海外请拨当地急救电话', 'Emergency 120 / 999 / 119 · use your local number elsewhere') + '</p>' +
-          '<button type="button" class="text-link light" data-action="speak-emergency">' + icon('volume') + L('播放要点', 'Play the key steps') + '</button>' +
         '</div>' +
         '<div class="em-hero-side">' +
           locationBlock() +
           (pregnant ? '<div class="pregnancy-quick">' + icon('pregnant') + '<div><strong>' + L('你已标记怀孕。左侧卧，不要自行吃药。', 'You marked pregnancy. Lie on your left side. Do not self-medicate.') + '</strong><small>' + L('告诉 120：“我怀孕了，大约几周。” 如果出血或下腹剧痛，强调“可能宫外孕”。', 'Tell 120: “I am pregnant, about how many weeks.” If there is bleeding or severe lower pain, say “possible ectopic pregnancy”.') + '</small></div></div>' : '') +
-          '<div class="em-breath-card">' +
-            '<div class="breath-orb" id="breath-orb"><span id="breath-label">' + L('准备好了就开始', 'Ready when you are') + '</span></div>' +
-            '<div class="breath-copy"><strong>' + L('疼得看不清屏幕？', 'Pain making the screen hard to read?') + '</strong><p>' + L('打开大字模式，或跟着圆点呼吸：吸 4 秒，呼 6 秒。', 'Turn on large text, or follow the circle: in for 4, out for 6.') + '</p>' +
-              '<div class="breath-actions"><button type="button" class="mini-btn" data-action="toggle-breath">' + icon('breath') + '<span data-breath-label>' + L('开始呼吸引导', 'Start breathing guide') + '</span></button>' +
-              '<button type="button" class="mini-btn" data-action="toggle-music"><span data-audio-icon>' + icon(WA.state.ui.music ? 'stop' : 'music') + '</span><span data-audio-label>' + (WA.state.ui.music ? L('停止环境音', 'Stop sound') : L('播放环境音', 'Play sound')) + '</span></button></div>' +
-            '</div>' +
-          '</div>' +
         '</div>' +
       '</section>' +
 
@@ -867,13 +859,16 @@
           kicker(L('看不清屏幕时', 'IF THE SCREEN IS HARD TO READ')) +
           '<h2>' + L('打开大字、外放或呼吸引导。', 'Use large text, audio or a breathing guide.') + '</h2>' +
           '<p>' + L('这些功能只在本机运行，不会替你联系急救中心。语音和 120 调度员的指令冲突时，以 120 为准。', 'These tools run on this device only and do not contact emergency services for you. If the voice conflicts with the 120 dispatcher, follow the dispatcher.') + '</p>' +
+          '<div class="companion-breath">' +
+            '<div class="breath-orb" id="breath-orb"><span id="breath-label">' + L('准备好了就开始', 'Ready when you are') + '</span></div>' +
+            '<div class="breath-copy"><strong>' + L('跟着圆点呼吸', 'Follow the circle') + '</strong><p>' + L('吸 4 秒，呼 6 秒。', 'In for 4, out for 6.') + '</p></div>' +
+          '</div>' +
           '<div class="companion-actions">' +
             '<button type="button" class="btn btn-ghost btn-small" data-action="speak-emergency">' + icon('volume') + L('播放要点', 'Play the key steps') + '</button>' +
             '<button type="button" class="btn btn-ghost btn-small" data-action="toggle-bigtext">' + icon('file') + L('大字急救', 'Large-text emergency') + '</button>' +
             '<button type="button" class="btn btn-ghost btn-small" data-action="toggle-breath">' + icon('breath') + '<span data-breath-label>' + L('开始呼吸引导', 'Start breathing guide') + '</span></button>' +
             '<button type="button" class="btn btn-ghost btn-small" data-action="toggle-music"><span data-audio-icon>' + icon(WA.state.ui.music ? 'stop' : 'music') + '</span><span data-audio-label>' + (WA.state.ui.music ? L('停止环境音', 'Stop sound') : L('播放环境音', 'Play sound')) + '</span></button>' +
           '</div>' +
-          '<p class="micro-note">' + L('如果语音和 120 调度员的指令冲突，以 120 为准。', 'If the voice here conflicts with the 120 dispatcher, follow the dispatcher.') + '</p>' +
         '</div>' +
       '</section>' +
 
@@ -1044,7 +1039,7 @@
     return '<div class="page flow-page moderate-page">' +
       flowHead(2, 3, L('第 3 / 3 步 · 补充线索', 'Step 3 of 3 · more clues'), 'moderate-back') +
       '<header class="flow-title compact">' + kicker(L('补充线索', 'A FEW MORE CLUES')) +
-        '<h1>' + L('再补充几个关键线索', 'A few more key clues') + '</h1>' +
+        '<h1>' + L('补充几个关键线索', 'A few key clues') + '</h1>' +
         '<p>' + L('不用每个都填。和吃饭、时间、伴随症状有关的线索，最能帮助分流。', 'You do not need every answer. Timing, meals and associated symptoms help most with routing.') + '</p>' +
       '</header>' +
       '<div class="question-stack">' +

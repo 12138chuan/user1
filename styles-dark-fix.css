@@ -19,7 +19,6 @@ body.dark {
 /* ---------- 1. 原本「深绿底 + 浅字」的卡片，暗色里保持深底 ---------- */
 body.dark .companion,
 body.dark .name-card,
-body.dark .em-breath-card,
 body.dark .onboarding-banner,
 body.dark .thirty-card,
 body.dark .emergency-preview,
@@ -33,7 +32,6 @@ body.dark .thirty-card { background: linear-gradient(160deg, #1e2a24, #182219) !
 body.dark .companion .micro-note,
 body.dark .companion p,
 body.dark .name-card p,
-body.dark .em-breath-card p,
 body.dark .onboarding-banner p,
 body.dark .thirty-head p,
 body.dark .thirty-step p { color: rgba(255, 255, 255, .76) !important; }
