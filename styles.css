@@ -504,6 +504,15 @@ body[data-lang="en"] .onboarding-banner h2 { font-family: var(--font-en); font-w
 .profile-head-copy h1 { font-family: var(--font-serif); font-size: clamp(32px, 8vw, 44px); line-height: 1.08; letter-spacing: -.04em; margin: 2px 0 7px; }
 body[data-lang="en"] .profile-head-copy h1 { font-family: var(--font-en); font-weight: 800; letter-spacing: -.05em; }
 .profile-head-copy > p { color: var(--muted); font-size: 12.5px; line-height: 1.6; max-width: 520px; }
+.record-ocr-hint { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 14px; padding: 11px 12px; border-radius: 16px; border: 1px solid rgba(47, 90, 74, .18); background: var(--green-pale); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.record-ocr-hint:active { transform: scale(.995); }
+.record-ocr-icon { width: 34px; height: 34px; border-radius: 11px; background: var(--green); color: var(--paper-2); display: grid; place-items: center; flex: 0 0 auto; }
+.record-ocr-icon .icon { width: 18px; height: 18px; }
+.record-ocr-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.record-ocr-copy strong { font-size: 11.5px; color: var(--green-deep); }
+.record-ocr-copy small { font-size: 9.5px; line-height: 1.5; color: var(--muted); }
+.record-ocr-arrow { margin-left: auto; color: var(--green); display: grid; place-items: center; flex: 0 0 auto; }
+.record-ocr-arrow .icon { width: 16px; height: 16px; }
 .completeness { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 16px; background: var(--paper-2); border: 1px solid var(--line); align-self: flex-start; }
 .ring {
   width: 54px; height: 54px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center;
@@ -1202,6 +1211,7 @@ body[data-lang="en"] .about-lead { font-family: var(--font-en); font-weight: 700
 .about-mascot { display: flex; flex-direction: column; align-items: center; }
 .about-bubble { max-width: 230px; padding: 9px 11px; border-radius: 12px; background: var(--paper-2); border: 1px solid var(--line); color: var(--muted); font-size: 9.5px; line-height: 1.5; text-align: center; }
 .process-grid { display: grid; gap: 8px; }
+.tcm-about-grid { display: grid; gap: 8px; }
 .process-card { position: relative; padding: 15px; border-radius: 18px; background: var(--paper-2); border: 1px solid var(--line); }
 .process-card > span { font-size: 8px; font-weight: 800; color: var(--amber-deep); }
 .process-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; margin: 7px 0; }
@@ -1309,6 +1319,21 @@ body[data-lang="en"] .modal-head h2 { font-family: var(--font-en); font-weight: 
 .ocr-extract-row { display: grid; grid-template-columns: 54px 1fr; gap: 8px; padding: 4px 0; font-size: 10px; line-height: 1.5; border-bottom: 1px dashed rgba(47, 90, 74, .15); }
 .ocr-extract-row span:first-child { color: var(--muted); }
 .ocr-extracted .btn { margin-top: 8px; }
+.ocr-modal { display: grid; gap: 8px; }
+.ocr-photo { width: 100%; max-height: 210px; object-fit: contain; border-radius: 12px; background: #171512; border: 1px solid var(--line); }
+.ocr-progress { padding: 12px 0 2px; }
+.ocr-progress-bar { height: 6px; border-radius: 6px; background: var(--paper-4); overflow: hidden; }
+.ocr-progress-bar span { display: block; width: 0; height: 100%; border-radius: 6px; background: var(--green); transition: width .2s ease; }
+.ocr-progress p { margin: 6px 0 0; color: var(--muted); font-size: 10.5px; }
+.ocr-warning { padding: 9px 10px; border-radius: 10px; background: var(--amber-pale); border: 1px solid rgba(183, 122, 36, .18); color: var(--amber-deep); font-size: 10.5px; line-height: 1.55; }
+.ocr-summary { display: grid; gap: 8px; }
+.ocr-field { display: grid; gap: 3px; }
+.ocr-field label { font-size: 10px; font-weight: 600; color: var(--muted); }
+.ocr-field textarea { min-height: 44px; font-size: 11px; line-height: 1.5; }
+.ocr-question { margin-top: 10px; padding: 11px; border-radius: 12px; background: var(--amber-pale); border: 1px solid rgba(183, 122, 36, .18); color: var(--amber-deep); }
+.ocr-question strong { display: block; font-size: 11.5px; }
+.ocr-question p { margin: 3px 0 0; font-size: 10px; line-height: 1.55; opacity: .85; }
+.ocr-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .analyzing { text-align: center; padding: 4px 0 10px; }
 .analyzing-orb { width: 84px; height: 84px; margin: 0 auto 12px; position: relative; display: grid; place-items: center; }
 .analyzing-orb span { width: 46px; height: 46px; border-radius: 50%; background: var(--green); display: block; }
@@ -1341,6 +1366,9 @@ body[data-lang="en"] .modal-head h2 { font-family: var(--font-en); font-weight: 
 .camera-overlay p { position: absolute; left: 10px; right: 10px; bottom: 10px; margin: 0; padding: 6px 8px; border-radius: 8px; background: rgba(20, 18, 15, .62); color: #fff; font-size: 10.5px; line-height: 1.4; text-align: center; }
 .camera-frame { width: 56%; height: 62%; border: 2px dashed rgba(255, 255, 255, .78); border-radius: 50% / 44%; box-shadow: 0 0 0 999px rgba(0, 0, 0, .12); }
 .camera-frame.rect { width: 72%; height: 62%; border-radius: 14px; }
+.camera-frame.tongue { width: 66%; height: 54%; border-radius: 50%; }
+.camera-frame.face { width: 58%; height: 80%; border-radius: 50% / 46%; }
+.camera-frame.hand { width: 48%; height: 80%; border-radius: 26px; }
 .camera-frame.doc { width: 82%; height: 78%; border-radius: 8px; }
 .camera-loading { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 9px; padding: 18px; background: rgba(20, 18, 15, .7); color: #fff; font-size: 11px; text-align: center; }
 .camera-spinner { width: 22px; height: 22px; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
@@ -1411,6 +1439,7 @@ body.big-text .el-address { font-size: 20px; }
   .result-two-col { grid-template-columns: 1fr 1fr; }
   .plan-grid { grid-template-columns: 1fr 1fr; }
   .process-grid { grid-template-columns: repeat(3, 1fr); }
+  .tcm-about-grid { grid-template-columns: 1fr 1fr; }
   .em-three { grid-template-columns: repeat(3, 1fr); }
   .em-info-grid { grid-template-columns: repeat(4, 1fr); }
   .result-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }

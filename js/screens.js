@@ -201,7 +201,7 @@
       '<ul class="consent-list">' +
         '<li>' + icon('shield') + '<div><strong>' + L('不是医疗器械，不构成诊断、处方或治疗建议。', 'Not a medical device. It does not diagnose, prescribe or treat.') + '</strong><span>' + L('最终判断以医生面诊、检查和处方为准。', 'A doctor’s assessment, tests and prescription always come first.') + '</span></div></li>' +
         '<li>' + icon('phone') + '<div><strong>' + L('出现危险信号，先拨打 120。', 'If there are danger signs, call 120 first.') + '</strong><span>' + L('剧烈腹痛、呕血 / 黑便、胸痛大汗、晕厥、孕期腹痛出血，不要在这里等结果。', 'Severe belly pain, vomiting blood / black stools, chest pain with sweating, fainting, or pregnancy with pain or bleeding: do not wait for a result here.') + '</span></div></li>' +
-        '<li>' + icon('lock') + '<div><strong>' + L('资料只保存在本机浏览器。', 'Your data stays in this browser.') + '</strong><span>' + L('病历照片也只存本机，不会上传，可随时删除。清除浏览器数据会一并清除。位置坐标例外：为换成省 / 市 / 区 / 街道，会发送给地图服务，详见关于页。', 'Record photos also stay on this device, are never uploaded, and can be deleted anytime. Clearing browser data removes them. One exception: coordinates go to mapping services to resolve a region — see About.') + '</span></div></li>' +
+        '<li>' + icon('lock') + '<div><strong>' + L('资料只保存在本机浏览器。', 'Your data stays in this browser.') + '</strong><span>' + L('病历照片也只存本机，不会上传，可随时删除；报告识别同样在本机完成。清除浏览器数据会一并清除。位置坐标例外：为换成省 / 市 / 区 / 街道，会发送给地图服务，详见关于页。', 'Record photos also stay on this device, are never uploaded, and can be deleted anytime; report OCR also runs on this device. Clearing browser data removes them. One exception: coordinates go to mapping services to resolve a region — see About.') + '</span></div></li>' +
       '</ul>' +
       '<label class="consent-check">' +
         '<input type="checkbox" id="consent-check" data-action="toggle-consent" ' + (WA.state.consent ? 'checked' : '') + '>' +
@@ -224,7 +224,7 @@
         visual +
         (step === 0 ? locationCard : consentCard) +
       '</div>' +
-      '<footer class="setup-footer">' + L('胃安 · 胃部安全中医辅助平台，再决定去哪一科。', 'Weisafety · decide whether to seek care, then where.') + '</footer>' +
+      '<footer class="setup-footer">' + L('胃安 · 胃部安全辅助平台，再决定去哪一科。', 'Weisafety · decide whether to seek care, then where.') + '</footer>' +
     '</div>';
   };
 
@@ -334,7 +334,7 @@
     const hero = '<section class="home-hero">' +
       '<div class="hero-copy">' +
         kicker(L('胃部不适 · 就医参考', 'STOMACH SYMPTOMS · CARE GUIDE')) +
-        '<h1 class="hero-title">' + L('胃部安全中医辅助平台', 'Stomach safety platform') + '</h1>' +
+        '<h1 class="hero-title">' + L('胃部安全辅助平台', 'Stomach safety platform') + '</h1>' +
         '<p class="hero-sub">' + L('从危险信号，到科室和时间安排。', 'From danger signs to the right clinic.') + '</p>' +
         '<p class="hero-lead">' + L('做完本次判断你将得到：现在是否属于急症、该今天还是这周就医、挂哪个科。', 'After this check you will get: whether this needs emergency care now, whether to go today or this week, and which clinic to book.') + '</p>' +
         '<div class="hero-actions">' +
@@ -430,6 +430,12 @@
       '</div>' +
       '<div class="completeness"><div class="ring" style="--p:' + comp.score + '"><span>' + comp.score + '<small>%</small></span></div><div><strong>' + L('急救卡完整度', 'Emergency card') + '</strong><small>' + (comp.score >= 80 ? L('可以直接出示', 'Ready to show') : (comp.score >= 50 ? L('还差几项关键信息', 'A few key items missing') : L('信息不足，急救时帮不上忙', 'Too little to help in an emergency'))) + '</small></div></div>' +
     '</header>';
+
+    const recordHint = '<button type="button" class="record-ocr-hint" data-action="jump-records">' +
+      '<span class="record-ocr-icon">' + icon('camera') + '</span>' +
+      '<span class="record-ocr-copy"><strong>' + L('已有病历或检查报告？', 'Already have a record or report?') + '</strong><small>' + L('拉到最下面「病历 / 处方 / 检查报告」，拍照或从相册选择，会自动识别并汇总，确认后填入档案。', 'Scroll to “Records, prescriptions & reports” at the bottom, take or choose a photo, and it will read and summarise it — fill it only after you confirm.') + '</small></span>' +
+      '<span class="record-ocr-arrow">' + icon('chevron') + '</span>' +
+    '</button>';
 
     const cardPreview = '<section class="emergency-preview">' +
       '<div class="ep-top"><span class="ep-badge">' + icon('shield') + L('急救信息卡', 'Emergency card') + '</span><span class="ep-status ' + (comp.score >= 60 ? 'is-ready' : '') + '">' + (comp.score >= 60 ? L('可用', 'Ready') : L('待完善', 'Incomplete')) + '</span></div>' +
@@ -549,14 +555,18 @@
       (records.length < 3 ? '<div class="record-add-actions">' +
         '<button type="button" class="btn btn-ghost btn-small" data-action="open-camera" data-target="record">' + icon('camera') + L('拍照 / 扫描', 'Camera / scan') + '</button>' +
         '<label class="btn btn-ghost btn-small upload-label"><input type="file" accept="image/*" data-record-input hidden>' + icon('image') + L('从相册选择', 'From gallery') + '</label>' +
-        '<span class="micro-note">' + L('最多 3 张；摄像头需 localhost/HTTPS。', 'Up to 3; camera needs localhost/HTTPS.') + '</span>' +
+        '<span class="micro-note">' + L('最多 3 张；拍完自动识别；摄像头需 localhost/HTTPS。', 'Up to 3; OCR runs after capture; camera needs localhost/HTTPS.') + '</span>' +
       '</div>' : '') +
       (records.length === 0 ? '<p class="micro-note record-empty">' + L('还没有照片。拍照或从相册选择后，会显示在这里。', 'No photos yet. Take one or choose from the gallery and it will appear here.') + '</p>' : '') +
       '<div class="record-actions">' +
         '<button type="button" class="btn btn-ghost btn-small" data-action="demo-ocr">' + icon('search') + L('用示例报告体验自动填写（演示）', 'Try auto-fill with a sample report (demo)') + '</button>' +
-        '<span class="micro-note">' + L('示例是固定内容，不是 AI 识别；真实照片不会上传，也不会自动诊断。', 'The sample is fixed text, not AI recognition. Real photos are never uploaded or auto-diagnosed.') + '</span>' +
+        '<span class="micro-note">' + L('拍完自动在本机识别；识别结果可修改，确认后才写入档案。示例为固定内容。', 'Photos are read automatically on this device; you can edit the result before it is written. The sample is fixed.') + '</span>' +
       '</div>' +
-      '<p class="micro-note">' + L('照片只保存在浏览器本地，不会上传到服务器。清除浏览器数据会一并删除。', 'Photos stay in this browser and are never uploaded. Clearing browser data deletes them.') + '</p>' +
+      '<div class="field" style="margin-top:12px">' +
+        '<label class="field-label" for="profile-notes">' + L('病历摘要（可修改）', 'Record summary (editable)') + '</label>' +
+        '<textarea id="profile-notes" class="input textarea" rows="4" data-profile-input="notes" placeholder="' + L('识别后的病历摘要会出现在这里，可随时修改。', 'Your recognised report summary appears here and can be edited anytime.') + '">' + esc(p.notes) + '</textarea>' +
+      '</div>' +
+      '<p class="micro-note">' + L('照片只保存在浏览器本地，不会上传到服务器；OCR 也在本机完成。清除浏览器数据会一并删除。', 'Photos stay in this browser and are never uploaded; OCR also runs on this device. Clearing browser data deletes them.') + '</p>' +
     '</section>';
 
     const privacy = '<section class="form-card privacy-card">' +
@@ -576,7 +586,7 @@
       '</div>' +
     '</div>';
 
-    return '<div class="page profile-page">' + banner + head + cardPreview + basic + contact + conditions + allergies + recordsCard + privacy + '<div class="profile-error" id="profile-error" role="alert"></div>' + sticky + '</div>';
+    return '<div class="page profile-page">' + banner + head + recordHint + cardPreview + basic + contact + conditions + allergies + recordsCard + privacy + '<div class="profile-error" id="profile-error" role="alert"></div>' + sticky + '</div>';
   };
 
   /* =========================================================
@@ -632,6 +642,14 @@
         '<div class="process-card"><span>02</span><div class="process-icon">' + icon('file') + '</div><h3>' + L('再给就医方向', 'Then where to go') + '</h3><p>' + L('根据部位、时间、诱发因素、伴随症状和用药史，给出优先科室、就诊节奏、可能要做的检查。', 'Using location, timing, triggers, associated symptoms and medicines, it gives a priority clinic, how soon to seek care, and tests to discuss.') + '</p></div>' +
         '<div class="process-card"><span>03</span><div class="process-icon">' + icon('route') + '</div><h3>' + L('最后才是可能方向', 'Possible explanations last') + '</h3><p>' + L('疾病名称只作为需要排查的方向，不是诊断结论；医生面诊后可能给出不同判断。', 'Any condition named is a direction to rule out, not a diagnosis. A doctor may reach a different conclusion after seeing you.') + '</p></div>' +
       '</div>' +
+      sectionHead(L('中医辅助', 'TCM SUPPORT'), L('中医问诊与舌面手诊', 'TCM intake, tongue and face'), L('中医人体图、问诊流程、舌面手诊和中医视角，都只作辅助参考。', 'A TCM body map, intake flow, tongue/face photos and a TCM view — all supporting context only.')) +
+      '<div class="tcm-about-grid">' +
+        '<div class="process-card"><span>01</span><div class="process-icon">' + icon('image') + '</div><h3>' + L('专业中医人体图', 'TCM body map') + '</h3><p>' + L('用人体分区图记录最不舒服的位置：上腹、脐周、下腹、左右侧腹、肩颈等区域可直接点选。部位只用于记录和辨证参考，不会自动下结论。', 'Record the main area of discomfort on the body map — upper abdomen, around the navel, lower abdomen, flanks, neck and shoulders. Location is a record and pattern reference, not an automatic conclusion.') + '</p></div>' +
+        '<div class="process-card"><span>02</span><div class="process-icon">' + icon('file') + '</div><h3>' + L('中医问诊流程', 'TCM intake') + '</h3><p>' + L('按中医问诊思路逐步整理：主诉与部位 → 疼痛和时间 → 饮食、二便、寒热 → 睡眠与情绪 → 舌面手诊（可选） → 一页摘要。', 'Structured like a TCM consultation: complaint and location → pain and timing → food, stools, cold/heat → sleep and mood → tongue/face/hand photos (optional) → one-page summary.') + '</p></div>' +
+        '<div class="process-card"><span>03</span><div class="process-icon">' + icon('tongue') + '</div><h3>' + L('舌诊 · 面诊', 'Tongue and face') + '</h3><p>' + L('可选拍摄舌象、面部和手掌 / 指甲，配参考线与拍摄要点：自然光、不美颜、舌尖自然伸出约 1/3、正面平视。照片只保存在本机，不做 AI 自动舌诊或面诊，也不参与自动辨证；证型只根据你填写的问诊信息整理。', 'Optional tongue, face and palm/nail photos with guides: natural light, no filter, tongue about one-third out, face straight on. Photos stay on this device; they are not used for AI tongue/face diagnosis or automatic pattern differentiation. The pattern is based only on your written intake answers.') + '</p></div>' +
+        '<div class="process-card"><span>04</span><div class="process-icon">' + icon('leaf') + '</div><h3>' + L('最后的中医看法', 'Final TCM view') + '</h3><p>' + L('结果页补充一个中医视角：肝气犯胃、脾胃气虚、湿热中阻、寒邪客胃、胃阴不足、饮食积滞、瘀血停胃，或线索不足 / 相对平和。它只作健康教育，不给方剂和剂量。', 'The result adds a TCM reference view: Liver qi invading the Stomach, Spleen-Stomach qi deficiency, damp-heat in the middle burner, cold in the Stomach, Stomach yin deficiency, food stagnation, blood stasis, or not enough clues / relatively balanced. Education only; no formulae or doses.') + '</p></div>' +
+      '</div>' +
+      '<div class="about-note">' + icon('leaf') + '<div><strong>' + L('中医四诊合参，不能只看一张照片。', 'TCM uses all four examinations together.') + '</strong><p>' + L('这里的问诊信息、舌面手诊照片和证型只作辅助参考，不能替代中医师的望闻问切、脉诊与辨证处方。如有不适，请找正规中医师面诊。', 'The intake answers, tongue/face photos and pattern here are supporting context only. They cannot replace a TCM practitioner’s four examinations, pulse assessment and pattern-based prescription. If you are unwell, see a qualified TCM practitioner in person.') + '</p></div></div>' +
       '<div class="about-note">' + icon('route') + '<div><strong>' + L('该去哪一科，就写清楚。', 'Say which clinic — clearly.') + '</strong><p>' + L('刀割样咽痛不一定只看呼吸科；鼻窦炎也可能要耳鼻喉科。胃痛也不一定是胃病。我们会在结果里写清楚“先去哪一科”，而不是把所有不舒服都归到胃。', 'A knife-like sore throat is not always a respiratory problem; sinusitis may need ENT. Stomach pain is not always the stomach. The result says which clinic to go to first — it does not file everything under “gastritis”.') + '</p></div></div>' +
       '<div class="about-note">' + icon('info') + '<div><strong>' + L('边界', 'Limits') + '</strong><p>' + L('胃安不是医疗器械，也不替代急诊或医生。它不出处方，不做“AI 医生”。如果你正在犹豫要不要去医院，答案通常是：去吧。', 'Weisafety is not a medical device and does not replace emergency care or a doctor. It does not prescribe and is not an “AI doctor”. If you are wondering whether to go to hospital, the answer is usually yes.') + '</p></div></div>' +
       sectionHead(L('名字', 'THE NAME'), L('为什么叫 Weisafety？', 'Why Weisafety?'), '', '') +

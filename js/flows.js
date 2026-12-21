@@ -254,9 +254,9 @@
   WA.camera = { stream: null, target: null, facing: 'environment' };
 
   function cameraMeta(target) {
-    if (target === 'tongue') return { title: L('拍摄舌象', 'Take a tongue photo'), guide: L('自然光，不背光；舌尖自然伸出约 1/3', 'Natural light, not backlit; tongue out about one-third'), frame: 'oval', facing: 'user' };
-    if (target === 'face') return { title: L('拍摄面部', 'Take a face photo'), guide: L('素颜，正面平视，光线均匀', 'No make-up; face the camera; even light'), frame: 'oval', facing: 'user' };
-    if (target === 'hand') return { title: L('拍摄手掌 / 指甲', 'Take a palm / nail photo'), guide: L('掌心朝上，手指自然张开，指甲也入镜', 'Palm up, fingers relaxed; include the nails'), frame: 'rect', facing: 'environment' };
+    if (target === 'tongue') return { title: L('拍摄舌象', 'Take a tongue photo'), guide: L('自然光，不背光；舌尖自然伸出约 1/3', 'Natural light, not backlit; tongue out about one-third'), frame: 'tongue', facing: 'user' };
+    if (target === 'face') return { title: L('拍摄面部', 'Take a face photo'), guide: L('素颜，正面平视，光线均匀；眼睛对准虚线', 'No make-up; face the camera; even light; eyes on the dashed line'), frame: 'face', facing: 'user' };
+    if (target === 'hand') return { title: L('拍摄手掌 / 指甲', 'Take a palm / nail photo'), guide: L('掌心朝上，手指自然张开，指甲也入镜；虚线处露出手腕', 'Palm up, fingers relaxed; include the nails; wrist at the dashed line'), frame: 'hand', facing: 'environment' };
     return { title: L('拍摄病历 / 报告', 'Take a record / report photo'), guide: L('让文字占满画面，避免反光和阴影', 'Fill the frame with text; avoid glare and shadow'), frame: 'doc', facing: 'environment' };
   }
 
@@ -265,39 +265,28 @@
   function cameraGuide(target) {
     if (target === 'tongue') {
       return '<div class="cam-guide" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' +
-        '<text class="g-text" x="200" y="30">' + esc(L('舌尖自然伸出约 1/3', 'Tongue out about one-third')) + '</text>' +
-        '<ellipse class="g-line" cx="200" cy="158" rx="118" ry="64"/>' +
-        '<ellipse class="g-soft" cx="200" cy="158" rx="94" ry="46"/>' +
-        '<path class="g-line" d="M200 132c-27 0-45 13-45 31 0 20 20 35 45 35s45-15 45-35c0-18-18-31-45-31Z"/>' +
-        '<path class="g-dash" d="M200 96v18M200 200v20"/>' +
-        '<path class="g-thin" d="M120 258h160"/>' +
-        '<text class="g-sub" x="200" y="278">' + esc(L('自然光 · 不背光 · 不美颜', 'Natural light · no backlight · no filter')) + '</text>' +
+        '<text class="g-text" x="200" y="28">' + esc(L('舌尖自然伸出约 1/3', 'Tongue out about one-third')) + '</text>' +
+        '<path class="g-dash" d="M200 92 C158 92 130 120 130 158 C130 196 162 228 200 228 C238 228 270 196 270 158 C270 120 242 92 200 92 Z"/>' +
+        '<path class="g-thin" d="M200 112v92"/>' +
       '</svg></div>';
     }
     if (target === 'face') {
       return '<div class="cam-guide" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' +
         '<text class="g-text" x="200" y="28">' + esc(L('正面平视 · 面部居中', 'Face forward · centred')) + '</text>' +
-        '<ellipse class="g-line" cx="200" cy="158" rx="86" ry="112"/>' +
-        '<path class="g-dash" d="M126 136h148"/>' +
-        '<path class="g-thin" d="M172 138c6 5 12 5 18 0M210 138c6 5 12 5 18 0"/>' +
-        '<path class="g-thin" d="M200 140v28M200 168c4 3 8 3 12 0"/>' +
-        '<path class="g-dash" d="M166 208c10 12 24 18 34 18s24-6 34-18"/>' +
-        '<text class="g-sub" x="200" y="292">' + esc(L('眼睛对准虚线 · 不低头 · 不仰头', 'Eyes on the dashed line · level head')) + '</text>' +
+        '<path class="g-dash" d="M142 138h116"/>' +
+        '<path class="g-thin" d="M200 60v180"/>' +
       '</svg></div>';
     }
     if (target === 'hand') {
       return '<div class="cam-guide" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' +
         '<text class="g-text" x="200" y="26">' + esc(L('掌心朝上 · 五指自然张开', 'Palm up · fingers relaxed')) + '</text>' +
-        '<path class="g-line" d="M150 128V70a13 13 0 0 1 26 0v52M176 118V56a13 13 0 0 1 26 0v62M202 120V62a13 13 0 0 1 26 0v58M228 128V78a12 12 0 0 1 24 0v50"/>' +
-        '<path class="g-line" d="M150 122c-16-8-32-6-40 6-5 8-3 18 5 24l30 22"/>' +
-        '<path class="g-line" d="M146 128c8 12 18 20 30 24 22 7 46 7 70 0 12-4 20-12 22-24v-22"/>' +
-        '<path class="g-line" d="M156 152c-4 20-2 40 6 58l6 22h78l6-22c8-18 10-38 6-58"/>' +
-        '<path class="g-dash" d="M164 262h84"/>' +
-        '<rect class="g-soft" x="159" y="66" width="17" height="12" rx="4"/>' +
-        '<rect class="g-soft" x="185" y="52" width="17" height="12" rx="4"/>' +
-        '<rect class="g-soft" x="211" y="58" width="17" height="12" rx="4"/>' +
-        '<rect class="g-soft" x="237" y="74" width="17" height="12" rx="4"/>' +
-        '<text class="g-sub" x="200" y="284">' + esc(L('虚线处露出手腕 · 指甲要入镜', 'Wrist at the dashed line · include the nails')) + '</text>' +
+        '<g transform="translate(200 158) scale(1.04) translate(-200 -158)">' +
+          '<path class="g-dash" d="M150 128V70a13 13 0 0 1 26 0v52M176 118V56a13 13 0 0 1 26 0v62M202 120V62a13 13 0 0 1 26 0v58M228 128V78a12 12 0 0 1 24 0v50"/>' +
+          '<path class="g-dash" d="M150 122c-16-8-32-6-40 6-5 8-3 18 5 24l30 22"/>' +
+          '<path class="g-dash" d="M146 128c8 12 18 20 30 24 22 7 46 7 70 0 12-4 20-12 22-24v-22"/>' +
+          '<path class="g-dash" d="M156 152c-4 20-2 40 6 58l6 22h78l6-22c8-18 10-38 6-58"/>' +
+          '<path class="g-dash" d="M164 264h84"/>' +
+        '</g>' +
       '</svg></div>';
     }
     return '<div class="cam-guide" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' +
@@ -412,7 +401,7 @@
 
   WA.openCamera = openCamera;
 
-  function applyCameraImage(dataUrl, target) {
+  function applyCameraImage(dataUrl, target, ocrDataUrl) {
     if (target === 'record') {
       if (!WA.state.profile.recordsConsent) {
         WA.toast(L('请先勾选“我同意把照片保存在本机”。', 'Please tick the consent box first.'), 'warn');
@@ -423,13 +412,15 @@
         WA.closeModal();
         return;
       }
-      WA.state.profile.records = (WA.state.profile.records || []).concat({
+      const record = {
         id: Date.now(), name: L('病历照片', 'Record photo') + ' ' + ((WA.state.profile.records || []).length + 1), data: dataUrl, ts: Date.now()
-      });
+      };
+      WA.state.profile.records = (WA.state.profile.records || []).concat(record);
       WA.save();
       WA.closeModal();
       refreshPreserveScroll();
-      WA.toast(L('病历照片已保存在本机。', 'Record photo saved on this device.'), 'success');
+      WA.toast(L('病历照片已保存在本机，正在本机识别文字。', 'Record photo saved on this device; reading it on-device.'), 'success');
+      setTimeout(function () { if (WA.openOcrRecord) WA.openOcrRecord(record, ocrDataUrl || dataUrl); }, 300);
       return;
     }
     if (!WA.state.mild.photos) WA.state.mild.photos = {};
@@ -446,15 +437,26 @@
       WA.toast(L('摄像头还没准备好，请等一秒再拍。', 'The camera is not ready yet. Wait a second and try again.'), 'warn');
       return;
     }
-    const max = target === 'record' ? 900 : 1000;
+    const max = target === 'record' ? 1200 : 1000;
     const scale = Math.min(1, max / Math.max(video.videoWidth, video.videoHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(video.videoWidth * scale);
     canvas.height = Math.round(video.videoHeight * scale);
     const ctx = canvas.getContext('2d');
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const data = canvas.toDataURL('image/jpeg', 0.84);
-    applyCameraImage(data, target);
+    const data = canvas.toDataURL('image/jpeg', target === 'record' ? 0.78 : 0.84);
+    let ocrData = data;
+    if (target === 'record') {
+      const maxOcr = 2000;
+      const scaleOcr = Math.min(1, maxOcr / Math.max(video.videoWidth, video.videoHeight));
+      const ocrCanvas = document.createElement('canvas');
+      ocrCanvas.width = Math.round(video.videoWidth * scaleOcr);
+      ocrCanvas.height = Math.round(video.videoHeight * scaleOcr);
+      const octx = ocrCanvas.getContext('2d');
+      octx.drawImage(video, 0, 0, ocrCanvas.width, ocrCanvas.height);
+      ocrData = ocrCanvas.toDataURL('image/jpeg', 0.9);
+    }
+    applyCameraImage(data, target, ocrData);
   }
 
   function handleCameraFile(event) {
@@ -462,9 +464,20 @@
     const file = input.files && input.files[0];
     if (!file) return;
     const target = WA.camera.target;
-    compressImage(file, target === 'record' ? 760 : 900, 0.72).then(function (data) {
-      input.value = '';
-      applyCameraImage(data, target);
+    const isRecord = target === 'record';
+    compressImage(file, isRecord ? 1200 : 900, isRecord ? 0.75 : 0.72).then(function (data) {
+      if (!isRecord) {
+        input.value = '';
+        applyCameraImage(data, target);
+        return;
+      }
+      return compressImage(file, 2000, 0.9).then(function (ocrData) {
+        input.value = '';
+        applyCameraImage(data, target, ocrData);
+      }, function () {
+        input.value = '';
+        applyCameraImage(data, target, data);
+      });
     }).catch(function () {
       input.value = '';
       WA.toast(L('这张图片无法读取，换一张试试。', 'Could not read this image. Try another one.'), 'error');
@@ -1491,6 +1504,11 @@
         WA.toast(L('已把当前定位地址填入档案。', 'Current location address filled in.'), 'success');
         return;
       }
+      case 'jump-records': {
+        const recordsSection = document.getElementById('profile-records');
+        if (recordsSection) recordsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       case 'save-profile':
         saveProfile();
         return;
@@ -1707,12 +1725,20 @@
       input.value = '';
       return;
     }
-    compressImage(file, 760, 0.62).then(function (data) {
-      WA.state.profile.records = (WA.state.profile.records || []).concat({ id: Date.now(), name: file.name || L('病历照片', 'Record photo'), data: data, ts: Date.now() });
+    compressImage(file, 1200, 0.75).then(function (data) {
+      return compressImage(file, 2000, 0.9).then(function (ocrData) {
+        return { data: data, ocrData: ocrData };
+      }, function () {
+        return { data: data, ocrData: data };
+      });
+    }).then(function (result) {
+      const record = { id: Date.now(), name: file.name || L('病历照片', 'Record photo'), data: result.data, ts: Date.now() };
+      WA.state.profile.records = (WA.state.profile.records || []).concat(record);
       input.value = '';
       WA.save();
       refreshPreserveScroll();
-      WA.toast(L('照片已保存在本机。是否添加由你决定，可随时删除。', 'Photo saved on this device. Adding it is optional and you can delete it anytime.'), 'success');
+      WA.toast(L('病历照片已保存在本机，正在本机识别文字。', 'Record photo saved on this device; reading it on-device.'), 'success');
+      setTimeout(function () { if (WA.openOcrRecord) WA.openOcrRecord(record, result.ocrData); }, 300);
     }).catch(function () {
       WA.toast(L('图片读取失败，或文件太大。换一张试试。', 'Could not read the image, or it is too large. Try another.'), 'error');
     });
@@ -1727,7 +1753,7 @@
         '<div class="ocr-line"><span>' + L('用药', 'Medicines') + '</span><strong>' + L('奥美拉唑 20 mg 每日一次；阿司匹林 100 mg', 'Omeprazole 20 mg daily; aspirin 100 mg') + '</strong></div>' +
         '<div class="ocr-stamp">' + L('示例', 'SAMPLE') + '</div>' +
       '</div>' +
-      '<p class="micro-note">' + L('这是演示。真实照片不会上传，也不会被自动识别或诊断。正式版接入 OCR 后，必须由你确认才能写入档案。', 'This is a demo. Real photos are not uploaded or auto-read. In a production OCR version, nothing is written without your confirmation.') + '</p>' +
+      '<p class="micro-note">' + L('这是固定示例。真实病历照片会在本机自动识别，照片不会上传；识别结果也必须由你确认后才会写入档案。', 'This is a fixed sample. Real record photos are read on this device and never uploaded; nothing is written to your file without your confirmation.') + '</p>' +
       '<div id="ocr-result"></div>' +
       '<div class="ocr-actions"><button type="button" class="btn btn-primary btn-small" data-action="ocr-extract">' + icon('search') + L('识别这张示例', 'Read this sample') + '</button></div>' +
     '</div>';
