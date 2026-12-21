@@ -256,7 +256,7 @@
   function cameraMeta(target) {
     if (target === 'tongue') return { title: L('拍摄舌象', 'Take a tongue photo'), guide: L('自然光，不背光；舌尖自然伸出约 1/3', 'Natural light, not backlit; tongue out about one-third'), frame: 'tongue', facing: 'user' };
     if (target === 'face') return { title: L('拍摄面部', 'Take a face photo'), guide: L('素颜，正面平视，光线均匀；眼睛对准虚线', 'No make-up; face the camera; even light; eyes on the dashed line'), frame: 'face', facing: 'user' };
-    if (target === 'hand') return { title: L('拍摄手掌 / 指甲', 'Take a palm / nail photo'), guide: L('掌心朝上，手指自然张开，指甲也入镜；虚线处露出手腕', 'Palm up, fingers relaxed; include the nails; wrist at the dashed line'), frame: 'hand', facing: 'environment' };
+    if (target === 'hand') return { title: L('拍摄手掌', 'Take a palm photo'), guide: L('掌心朝上，手指自然张开；虚线处露出手腕', 'Palm up, fingers relaxed; wrist at the dashed line'), frame: 'hand', facing: 'environment' };
     return { title: L('拍摄病历 / 报告', 'Take a record / report photo'), guide: L('让文字占满画面，避免反光和阴影', 'Fill the frame with text; avoid glare and shadow'), frame: 'doc', facing: 'environment' };
   }
 
@@ -420,7 +420,10 @@
       WA.closeModal();
       refreshPreserveScroll();
       WA.toast(L('病历照片已保存在本机，正在本机识别文字。', 'Record photo saved on this device; reading it on-device.'), 'success');
-      setTimeout(function () { if (WA.openOcrRecord) WA.openOcrRecord(record, ocrDataUrl || dataUrl); }, 300);
+      setTimeout(function () {
+        if (WA.openOcrRecord) WA.openOcrRecord(record, ocrDataUrl || dataUrl);
+        else WA.toast(L('识别模块没有加载成功，请强制刷新页面后重试。', 'The OCR module did not load. Hard-refresh the page and try again.'), 'warn', 6000);
+      }, 300);
       return;
     }
     if (!WA.state.mild.photos) WA.state.mild.photos = {};
@@ -1159,7 +1162,7 @@
         WA.closeModal();
         return;
       case 'overlay-backdrop':
-        if (WA.modalState && WA.modalState.dismissible !== false) WA.closeModal();
+        if (WA.modalState && WA.modalState.dismissible !== false && WA.modalState.kind !== 'ocr') WA.closeModal();
         return;
       case 'set-lang':
         WA.setLanguage(trigger.dataset.lang);
@@ -1509,6 +1512,13 @@
         if (recordsSection) recordsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
+      case 'ocr-last-record': {
+        const recordList = WA.state.profile.records || [];
+        if (!recordList.length) return;
+        if (WA.openOcrRecord) WA.openOcrRecord(recordList[recordList.length - 1]);
+        else WA.toast(L('识别模块没有加载成功，请强制刷新页面后重试。', 'The OCR module did not load. Hard-refresh the page and try again.'), 'warn', 6000);
+        return;
+      }
       case 'save-profile':
         saveProfile();
         return;
@@ -1738,7 +1748,10 @@
       WA.save();
       refreshPreserveScroll();
       WA.toast(L('病历照片已保存在本机，正在本机识别文字。', 'Record photo saved on this device; reading it on-device.'), 'success');
-      setTimeout(function () { if (WA.openOcrRecord) WA.openOcrRecord(record, result.ocrData); }, 300);
+      setTimeout(function () {
+        if (WA.openOcrRecord) WA.openOcrRecord(record, result.ocrData);
+        else WA.toast(L('识别模块没有加载成功，请强制刷新页面后重试。', 'The OCR module did not load. Hard-refresh the page and try again.'), 'warn', 6000);
+      }, 300);
     }).catch(function () {
       WA.toast(L('图片读取失败，或文件太大。换一张试试。', 'Could not read the image, or it is too large. Try another.'), 'error');
     });

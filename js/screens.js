@@ -335,7 +335,6 @@
       '<div class="hero-copy">' +
         kicker(L('胃部不适 · 就医参考', 'STOMACH SYMPTOMS · CARE GUIDE')) +
         '<h1 class="hero-title">' + L('胃部安全辅助平台', 'Stomach safety platform') + '</h1>' +
-        '<p class="hero-sub">' + L('从危险信号，到科室和时间安排。', 'From danger signs to the right clinic.') + '</p>' +
         '<p class="hero-lead">' + L('做完本次判断你将得到：现在是否属于急症、该今天还是这周就医、挂哪个科。', 'After this check you will get: whether this needs emergency care now, whether to go today or this week, and which clinic to book.') + '</p>' +
         '<div class="hero-actions">' +
           '<button type="button" class="btn btn-primary btn-large" data-action="triage">' + L('开始判断', 'Start the check') + icon('arrow') + '</button>' +
@@ -426,14 +425,13 @@
       '<div class="profile-head-copy">' +
         kicker(onboarding ? L('急救档案', 'EMERGENCY FILE') : L('急救与健康信息', 'EMERGENCY & HEALTH FILE')) +
         '<h1>' + L('我的档案', 'My file') + '</h1>' +
-        '<p>' + L('急救时，这张卡比“我好像胃疼”更有用。资料只保存在本机浏览器。', 'In an emergency, this card is worth more than “my stomach hurts”. Everything stays in this browser.') + '</p>' +
       '</div>' +
       '<div class="completeness"><div class="ring" style="--p:' + comp.score + '"><span>' + comp.score + '<small>%</small></span></div><div><strong>' + L('急救卡完整度', 'Emergency card') + '</strong><small>' + (comp.score >= 80 ? L('可以直接出示', 'Ready to show') : (comp.score >= 50 ? L('还差几项关键信息', 'A few key items missing') : L('信息不足，急救时帮不上忙', 'Too little to help in an emergency'))) + '</small></div></div>' +
     '</header>';
 
     const recordHint = '<button type="button" class="record-ocr-hint" data-action="jump-records">' +
       '<span class="record-ocr-icon">' + icon('camera') + '</span>' +
-      '<span class="record-ocr-copy"><strong>' + L('已有病历或检查报告？', 'Already have a record or report?') + '</strong><small>' + L('拉到最下面「病历 / 处方 / 检查报告」，拍照或从相册选择，会自动识别并汇总，确认后填入档案。', 'Scroll to “Records, prescriptions & reports” at the bottom, take or choose a photo, and it will read and summarise it — fill it only after you confirm.') + '</small></span>' +
+      '<span class="record-ocr-copy"><strong>' + L('已有病历或检查报告？', 'Already have a record or report?') + '</strong><small>' + L('拉到最下面「病历 / 处方 / 检查报告」，拍照或从相册选择，会自动识别并汇总，确认后填入档案；没弹出时可点「识别这张病历」。', 'Scroll to “Records, prescriptions & reports” at the bottom, take or choose a photo, and it will read and summarise it — fill it only after you confirm. If no panel opens, tap “Read this record”.') + '</small></span>' +
       '<span class="record-ocr-arrow">' + icon('chevron') + '</span>' +
     '</button>';
 
@@ -559,6 +557,7 @@
       '</div>' : '') +
       (records.length === 0 ? '<p class="micro-note record-empty">' + L('还没有照片。拍照或从相册选择后，会显示在这里。', 'No photos yet. Take one or choose from the gallery and it will appear here.') + '</p>' : '') +
       '<div class="record-actions">' +
+        (records.length ? '<button type="button" class="btn btn-ghost btn-small" data-action="ocr-last-record">' + icon('search') + L('识别这张病历', 'Read this record') + '</button>' : '') +
         '<button type="button" class="btn btn-ghost btn-small" data-action="demo-ocr">' + icon('search') + L('用示例报告体验自动填写（演示）', 'Try auto-fill with a sample report (demo)') + '</button>' +
         '<span class="micro-note">' + L('拍完自动在本机识别；识别结果可修改，确认后才写入档案。示例为固定内容。', 'Photos are read automatically on this device; you can edit the result before it is written. The sample is fixed.') + '</span>' +
       '</div>' +
@@ -646,7 +645,7 @@
       '<div class="tcm-about-grid">' +
         '<div class="process-card"><span>01</span><div class="process-icon">' + icon('image') + '</div><h3>' + L('专业中医人体图', 'TCM body map') + '</h3><p>' + L('用人体分区图记录最不舒服的位置：上腹、脐周、下腹、左右侧腹、肩颈等区域可直接点选。部位只用于记录和辨证参考，不会自动下结论。', 'Record the main area of discomfort on the body map — upper abdomen, around the navel, lower abdomen, flanks, neck and shoulders. Location is a record and pattern reference, not an automatic conclusion.') + '</p></div>' +
         '<div class="process-card"><span>02</span><div class="process-icon">' + icon('file') + '</div><h3>' + L('中医问诊流程', 'TCM intake') + '</h3><p>' + L('按中医问诊思路逐步整理：主诉与部位 → 疼痛和时间 → 饮食、二便、寒热 → 睡眠与情绪 → 舌面手诊（可选） → 一页摘要。', 'Structured like a TCM consultation: complaint and location → pain and timing → food, stools, cold/heat → sleep and mood → tongue/face/hand photos (optional) → one-page summary.') + '</p></div>' +
-        '<div class="process-card"><span>03</span><div class="process-icon">' + icon('tongue') + '</div><h3>' + L('舌诊 · 面诊', 'Tongue and face') + '</h3><p>' + L('可选拍摄舌象、面部和手掌 / 指甲，配参考线与拍摄要点：自然光、不美颜、舌尖自然伸出约 1/3、正面平视。照片只保存在本机，不做 AI 自动舌诊或面诊，也不参与自动辨证；证型只根据你填写的问诊信息整理。', 'Optional tongue, face and palm/nail photos with guides: natural light, no filter, tongue about one-third out, face straight on. Photos stay on this device; they are not used for AI tongue/face diagnosis or automatic pattern differentiation. The pattern is based only on your written intake answers.') + '</p></div>' +
+        '<div class="process-card"><span>03</span><div class="process-icon">' + icon('tongue') + '</div><h3>' + L('舌诊 · 面诊', 'Tongue and face') + '</h3><p>' + L('可选拍摄舌象、面部和手掌，配参考线与拍摄要点：自然光、不美颜、舌尖自然伸出约 1/3、正面平视。照片只保存在本机，不做 AI 自动舌诊或面诊，也不参与自动辨证；证型只根据你填写的问诊信息整理。', 'Optional tongue, face and palm photos with guides: natural light, no filter, tongue about one-third out, face straight on. Photos stay on this device; they are not used for AI tongue/face diagnosis or automatic pattern differentiation. The pattern is based only on your written intake answers.') + '</p></div>' +
         '<div class="process-card"><span>04</span><div class="process-icon">' + icon('leaf') + '</div><h3>' + L('最后的中医看法', 'Final TCM view') + '</h3><p>' + L('结果页补充一个中医视角：肝气犯胃、脾胃气虚、湿热中阻、寒邪客胃、胃阴不足、饮食积滞、瘀血停胃，或线索不足 / 相对平和。它只作健康教育，不给方剂和剂量。', 'The result adds a TCM reference view: Liver qi invading the Stomach, Spleen-Stomach qi deficiency, damp-heat in the middle burner, cold in the Stomach, Stomach yin deficiency, food stagnation, blood stasis, or not enough clues / relatively balanced. Education only; no formulae or doses.') + '</p></div>' +
       '</div>' +
       '<div class="about-note">' + icon('leaf') + '<div><strong>' + L('中医四诊合参，不能只看一张照片。', 'TCM uses all four examinations together.') + '</strong><p>' + L('这里的问诊信息、舌面手诊照片和证型只作辅助参考，不能替代中医师的望闻问切、脉诊与辨证处方。如有不适，请找正规中医师面诊。', 'The intake answers, tongue/face photos and pattern here are supporting context only. They cannot replace a TCM practitioner’s four examinations, pulse assessment and pattern-based prescription. If you are unwell, see a qualified TCM practitioner in person.') + '</p></div></div>' +
@@ -1432,7 +1431,7 @@
     const items = [
       { id: 'tongue', icon: 'tongue', title: L('舌象', 'Tongue'), rules: [L('自然光，不背光', 'Natural light, not backlit'), L('不美颜、不滤镜', 'No beauty filter'), L('舌尖自然伸出约 1/3', 'Tongue out about one-third')] },
       { id: 'face', icon: 'face', title: L('面部', 'Face'), rules: [L('素颜，光线均匀', 'No make-up, even light'), L('正面平视镜头', 'Face the camera straight on'), L('不要逆光', 'Avoid backlight')] },
-      { id: 'hand', icon: 'hand', title: L('手掌 / 指甲', 'Palm / nails'), rules: [L('掌心朝上，自然张开', 'Palm up, relaxed'), L('自然光下拍', 'Natural light'), L('顺便看指甲颜色和纵纹', 'Check nail colour and ridges too')] }
+      { id: 'hand', icon: 'hand', title: L('手掌', 'Palm'), rules: [L('掌心朝上，自然张开', 'Palm up, relaxed'), L('自然光下拍', 'Natural light')] }
     ];
     return '<div class="page flow-page mild-page">' +
       mildProgress(4, 5, L('第 4 / 5 段 · 舌面手诊', 'Section 4 of 5 · tongue, face, hand')) +
@@ -1464,9 +1463,6 @@
           }).join('') + '</div></div>' +
           '<div><label>' + L('舌边有齿痕？', 'Teeth marks on the tongue?') + '</label><div class="mini-chips">' + [['yes', L('有', 'Yes')], ['no', L('没有', 'No')], ['unknown', L('不会看', 'Not sure')]].map(function (x) {
             return '<button type="button" class="mini-chip' + (m.answers.teethMarks === x[0] ? ' is-active' : '') + '" data-mild-single="teethMarks" data-value="' + x[0] + '">' + x[1] + '</button>';
-          }).join('') + '</div></div>' +
-          '<div><label>' + L('指甲状态', 'Nails') + '</label><div class="mini-chips">' + [['normal', L('红润', 'Healthy')], ['pale', L('苍白', 'Pale')], ['brittle', L('脆薄易断', 'Brittle')], ['ridges', L('纵纹明显', 'Ridged')], ['purple', L('紫暗', 'Purple')], ['unknown', L('不会看', 'Not sure')]].map(function (x) {
-            return '<button type="button" class="mini-chip' + (m.answers.nails === x[0] ? ' is-active' : '') + '" data-mild-single="nails" data-value="' + x[0] + '">' + x[1] + '</button>';
           }).join('') + '</div></div>' +
         '</div>' +
       '</div>' +
