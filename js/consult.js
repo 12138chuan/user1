@@ -152,6 +152,16 @@
     var timing = urgency === 'green' ? L('可以先观察，但要复查', 'Observe and review') :
       urgency === 'amber' ? L('今天到 3 天内', 'Today to 3 days') : L('立即', 'Now');
     var sev = a.severity == null ? '' : (a.severity + '/10');
+    var localPhotos = WA.localPhotoItems ? WA.localPhotoItems() : [];
+    var photoItems = localPhotos.map(function (p) {
+      return { kind: p.kind, label: p.label, data: p.thumb || p.data };
+    });
+    var historyMeta = (p.records || []).slice(0, 3).map(function (r, i) {
+      return {
+        date: WA.formatDate ? WA.formatDate(r.ts) : '',
+        title: r.name || L('病历照片', 'Record photo') + ' ' + (i + 1)
+      };
+    });
     return {
       patient: {
         name: p.name || L('匿名患者', 'Anonymous'),
@@ -187,8 +197,9 @@
       },
       meds: (p.meds || []).filter(function (x) { return x && x !== 'none'; }),
       allergies: p.allergies || L('无', 'None'),
-      history: (p.records || []).slice(0, 3),
-      photos: Object.keys((WA.state.mild && WA.state.mild.photos) || {}).length,
+      history: historyMeta,
+      photos: photoItems.length,
+      photoItems: photoItems,
       consult: {
         tier: S.doctor.tier,
         doctor: S.doctor.title,
@@ -1181,5 +1192,6 @@
 
   WA.openConsult = openConsult;
   WA.enterRoomNow = enterRoomNow;
+  WA.casePayload = buildCase;
   window.__odc = { S: S, stats: reportStats, doctors: DOCTORS };
 })();

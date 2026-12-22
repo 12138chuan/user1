@@ -224,7 +224,7 @@
         visual +
         (step === 0 ? locationCard : consentCard) +
       '</div>' +
-      '<footer class="setup-footer">' + L('胃安 · 胃部安全辅助平台，再决定去哪一科。', 'Weisafety · decide whether to seek care, then where.') + '</footer>' +
+      '<footer class="setup-footer">' + L('胃安 · 胃部安全中医辅助平台，再决定去哪一科。', 'Weisafety · a TCM-assisted stomach safety platform — decide whether to seek care, then where.') + '</footer>' +
     '</div>';
   };
 
@@ -334,7 +334,7 @@
     const hero = '<section class="home-hero">' +
       '<div class="hero-copy">' +
         kicker(L('胃部不适 · 就医参考', 'STOMACH SYMPTOMS · CARE GUIDE')) +
-        '<h1 class="hero-title">' + L('胃部安全辅助平台', 'Stomach safety platform') + '</h1>' +
+        '<h1 class="hero-title">' + L('胃部安全中医辅助平台', 'TCM-assisted stomach safety platform') + '</h1>' +
         '<p class="hero-lead">' + L('做完本次判断你将得到：现在是否属于急症、该今天还是这周就医、挂哪个科。', 'After this check you will get: whether this needs emergency care now, whether to go today or this week, and which clinic to book.') + '</p>' +
         '<div class="hero-actions">' +
           '<button type="button" class="btn btn-primary btn-large" data-action="triage">' + L('开始判断', 'Start the check') + icon('arrow') + '</button>' +
@@ -645,7 +645,7 @@
       '<div class="tcm-about-grid">' +
         '<div class="process-card"><span>01</span><div class="process-icon">' + icon('image') + '</div><h3>' + L('专业中医人体图', 'TCM body map') + '</h3><p>' + L('用人体分区图记录最不舒服的位置：上腹、脐周、下腹、左右侧腹、肩颈等区域可直接点选。部位只用于记录和辨证参考，不会自动下结论。', 'Record the main area of discomfort on the body map — upper abdomen, around the navel, lower abdomen, flanks, neck and shoulders. Location is a record and pattern reference, not an automatic conclusion.') + '</p></div>' +
         '<div class="process-card"><span>02</span><div class="process-icon">' + icon('file') + '</div><h3>' + L('中医问诊流程', 'TCM intake') + '</h3><p>' + L('按中医问诊思路逐步整理：主诉与部位 → 疼痛和时间 → 饮食、二便、寒热 → 睡眠与情绪 → 舌面手诊（可选） → 一页摘要。', 'Structured like a TCM consultation: complaint and location → pain and timing → food, stools, cold/heat → sleep and mood → tongue/face/hand photos (optional) → one-page summary.') + '</p></div>' +
-        '<div class="process-card"><span>03</span><div class="process-icon">' + icon('tongue') + '</div><h3>' + L('舌诊 · 面诊', 'Tongue and face') + '</h3><p>' + L('可选拍摄舌象、面部和手掌，配参考线与拍摄要点：自然光、不美颜、舌尖自然伸出约 1/3、正面平视。照片只保存在本机，不做 AI 自动舌诊或面诊，也不参与自动辨证；证型只根据你填写的问诊信息整理。', 'Optional tongue, face and palm photos with guides: natural light, no filter, tongue about one-third out, face straight on. Photos stay on this device; they are not used for AI tongue/face diagnosis or automatic pattern differentiation. The pattern is based only on your written intake answers.') + '</p></div>' +
+        '<div class="process-card"><span>03</span><div class="process-icon">' + icon('tongue') + '</div><h3>' + L('舌诊 · 面诊', 'Tongue and face') + '</h3><p>' + L('可选拍摄舌面、舌底、面部和手掌，配参考线与拍摄要点：自然光、不美颜、舌尖自然伸出约 1/3、正面平视。照片只保存在本机，不做 AI 自动舌诊或面诊，也不参与自动辨证；证型只根据你填写的问诊信息整理。', 'Optional tongue surface, tongue underside, face and palm photos with guides: natural light, no filter, tongue about one-third out, face straight on. Photos stay on this device; they are not used for AI tongue/face diagnosis or automatic pattern differentiation. The pattern is based only on your written intake answers.') + '</p></div>' +
         '<div class="process-card"><span>04</span><div class="process-icon">' + icon('leaf') + '</div><h3>' + L('最后的中医看法', 'Final TCM view') + '</h3><p>' + L('结果页补充一个中医视角：肝气犯胃、脾胃气虚、湿热中阻、寒邪客胃、胃阴不足、饮食积滞、瘀血停胃，或线索不足 / 相对平和。它只作健康教育，不给方剂和剂量。', 'The result adds a TCM reference view: Liver qi invading the Stomach, Spleen-Stomach qi deficiency, damp-heat in the middle burner, cold in the Stomach, Stomach yin deficiency, food stagnation, blood stasis, or not enough clues / relatively balanced. Education only; no formulae or doses.') + '</p></div>' +
       '</div>' +
       '<div class="about-note">' + icon('leaf') + '<div><strong>' + L('中医四诊合参，不能只看一张照片。', 'TCM uses all four examinations together.') + '</strong><p>' + L('这里的问诊信息、舌面手诊照片和证型只作辅助参考，不能替代中医师的望闻问切、脉诊与辨证处方。如有不适，请找正规中医师面诊。', 'The intake answers, tongue/face photos and pattern here are supporting context only. They cannot replace a TCM practitioner’s four examinations, pulse assessment and pattern-based prescription. If you are unwell, see a qualified TCM practitioner in person.') + '</p></div></div>' +
@@ -1415,6 +1415,9 @@
   WA.BODY_LOCATIONS = BODY_LOCATIONS;
 
   function photoExample(type) {
+    if (type === 'tongue_under') {
+      return '<svg viewBox="0 0 120 120" class="photo-demo" aria-hidden="true"><path d="M40 48c0-14 9-24 20-24s20 10 20 24c0 22-8 42-20 54-12-12-20-32-20-54Z" fill="#D9786C" stroke="#2F5A4A" stroke-width="2"/><path d="M60 30v48" stroke="#B9534B" stroke-width="2"/><path d="M48 62c-2 8-2 17 2 25M72 62c2 8 2 17-2 25" fill="none" stroke="#B9534B" stroke-width="2" stroke-linecap="round"/></svg>';
+    }
     if (type === 'tongue') {
       return '<svg viewBox="0 0 120 120" class="photo-demo" aria-hidden="true"><circle cx="60" cy="58" r="42" fill="#F3DDCB" stroke="#2F5A4A" stroke-width="2"/><path d="M42 58c0-12 8-20 18-20s18 8 18 20c0 16-7 30-18 38-11-8-18-22-18-38Z" fill="#D9786C"/><path d="M60 44v42" stroke="#B9534B" stroke-width="2"/><path d="M48 38c8-8 16-8 24 0" fill="none" stroke="#2F5A4A" stroke-width="2"/><circle cx="75" cy="22" r="8" fill="#E8B44A"/><path d="M75 8v-4M75 40v-4M61 22h-4M93 22h-4" stroke="#E8B44A" stroke-width="2" stroke-linecap="round"/></svg>';
     }
@@ -1425,19 +1428,50 @@
   }
   WA.photoExample = photoExample;
 
+  function localPhotoItems() {
+    const list = [];
+    const mild = (WA.state.mild && WA.state.mild.photos) || {};
+    const labels = {
+      tongue: L('舌面', 'Tongue surface'),
+      tongue_under: L('舌底', 'Tongue underside'),
+      face: L('面部', 'Face'),
+      hand: L('手掌', 'Palm')
+    };
+    ['tongue', 'tongue_under', 'face', 'hand'].forEach(function (key) {
+      const photo = mild[key];
+      if (photo && photo.data) {
+        list.push({ kind: key, label: labels[key], data: photo.data, thumb: photo.thumb || photo.data });
+      }
+    });
+    ((WA.state.profile && WA.state.profile.records) || []).slice(0, 3).forEach(function (record, index) {
+      if (record && record.data) {
+        list.push({
+          kind: 'record',
+          label: L('病历 / 报告 ' + (index + 1), 'Record / report ' + (index + 1)),
+          data: record.data,
+          thumb: record.thumb || record.data
+        });
+      }
+    });
+    return list;
+  }
+  WA.localPhotoItems = localPhotoItems;
+
   function mildPhotos() {
     const m = WA.state.mild;
     const photos = m.photos || {};
     const items = [
-      { id: 'tongue', icon: 'tongue', title: L('舌象', 'Tongue'), rules: [L('自然光，不背光', 'Natural light, not backlit'), L('不美颜、不滤镜', 'No beauty filter'), L('舌尖自然伸出约 1/3', 'Tongue out about one-third')] },
+      { id: 'tongue', icon: 'tongue', title: L('舌面', 'Tongue surface'), rules: [L('自然光，不背光', 'Natural light, not backlit'), L('不美颜、不滤镜', 'No beauty filter'), L('舌尖自然伸出约 1/3', 'Tongue out about one-third')] },
+      { id: 'tongue_under', icon: 'tongue', title: L('舌底', 'Tongue underside'), rules: [L('自然光，不背光', 'Natural light, not backlit'), L('不美颜、不滤镜', 'No beauty filter'), L('舌尖轻抵上颚，露出舌下', 'Tip on the roof of the mouth; show the underside')] },
       { id: 'face', icon: 'face', title: L('面部', 'Face'), rules: [L('素颜，光线均匀', 'No make-up, even light'), L('正面平视镜头', 'Face the camera straight on'), L('不要逆光', 'Avoid backlight')] },
       { id: 'hand', icon: 'hand', title: L('手掌', 'Palm'), rules: [L('掌心朝上，自然张开', 'Palm up, relaxed'), L('自然光下拍', 'Natural light')] }
     ];
     return '<div class="page flow-page mild-page">' +
       mildProgress(4, 5, L('第 4 / 5 段 · 舌面手诊', 'Section 4 of 5 · tongue, face, hand')) +
       '<header class="flow-title compact">' + kicker(L('可选 · 舌面手诊', 'OPTIONAL · TONGUE, FACE, HAND')) +
-        '<h1>' + L('愿意的话，拍三张照片。', 'If you like, take three photos.') + '</h1>' +
+        '<h1>' + L('愿意的话，拍四张照片。', 'If you like, take four photos.') + '</h1>' +
         '<p>' + L('照片只保存在本机，供你自己对照和就诊时给医生看。我们不做 AI 舌象诊断，也不会自动给你下证型。', 'Photos stay on this device for you to compare and show a doctor. We do not auto-diagnose from your tongue or generate a pattern from images.') + '</p>' +
+        '<p class="micro-note photo-tip">' + L('舌象拍两张：舌面 + 舌底；再加面部和手掌。', 'Tongue has two photos: surface + underside; plus face and palm.') + '</p>' +
       '</header>' +
       '<div class="photo-grid">' + items.map(function (it) {
         const photo = photos[it.id];
@@ -1585,6 +1619,7 @@
     const redFlags = (r.redFlags && r.redFlags.length ? r.redFlags : (c.watch || []));
     const isCardiac = r.conditionId === 'cardiac';
     const isMild = r.kind === 'mild';
+    const photoItems = WA.localPhotoItems ? WA.localPhotoItems() : [];
     const learnIds = isMild ? ['seventy', 'reflux_sleep', 'emotion'] : ['painkillers', 'gastroscopy', 'reflux_sleep'];
     const doctorTip = r.deptKey === 'cardiac'
       ? L('挂号时优先选择：心内科（冠心病 / 胸痛方向）或胸痛中心医生。不要先挂消化科做胃镜。', 'When booking, choose Cardiology (coronary / chest pain) or a Chest Pain Centre. Do not start with Gastroenterology for a gastroscopy.')
@@ -1654,6 +1689,14 @@
       '<p class="tcm-note">' + (r.photosCount ? L('已记录 ' + r.photosCount + ' 张舌面手诊照片，供面诊时参考；照片不参与自动诊断。', r.photosCount + ' tongue/face/hand photo(s) recorded for your appointment; photos are not auto-diagnosed. ') : '') + L('中医证型是传统理论下的归纳，不等于西医诊断。请勿根据结果自行购买中药或中成药；如要服用，需由中医师辨证处方。', 'A TCM pattern is a traditional framework, not a Western diagnosis. Do not buy herbs or patent medicine based on this result; a TCM practitioner must prescribe after assessment.') + '</p>' +
     '</section>' : '';
 
+    const photoSection = photoItems.length ? '<section class="result-card result-photos">' +
+      '<div class="rc-head"><span class="rc-num">03</span><h2>' + L('已提交的照片', 'Submitted photos') + '</h2></div>' +
+      '<div class="result-photo-grid">' + photoItems.map(function (photo) {
+        return '<figure class="result-photo"><img src="' + photo.data + '" alt="' + esc(photo.label) + '" data-result-photo="1"><figcaption>' + esc(photo.label) + '</figcaption></figure>';
+      }).join('') + '</div>' +
+      '<p class="micro-note">' + L('这些照片会同时出现在给医生看的报告里。点击照片可以放大。', 'These photos are also included in the report your doctor receives. Tap a photo to enlarge it.') + '</p>' +
+    '</section>' : '';
+
     const plan = isMild ? '<section class="plan-section">' + sectionHead(L('接下来 4 周', 'THE NEXT 4 WEEKS'), L('接下来 4 周，按这个节奏走', 'Your next 4 weeks'), L('不要一次改完。每周只做一件能坚持的事。', 'Do not change everything at once. One sustainable change per week.')) +
       '<div class="plan-grid">' + planFor(r).map(function (p) { return '<div class="plan-card"><span>' + p.week + '</span><strong>' + p.title + '</strong><p>' + p.text + '</p></div>'; }).join('') + '</div>' +
     '</section>' : '';
@@ -1709,6 +1752,6 @@
       '<button type="button" class="btn btn-ghost btn-small" data-action="open-history">' + L('返回列表', 'Back to list') + '</button></div>' : '';
 
     return '<div class="page result-page' + (WA.state.settings.bigText ? ' is-big' : '') + '">' + histBanner + head + banner + emergencyAction + top + cardiacCallout +
-      '<div class="result-two-col">' + doNow + ask + '</div>' + onlineDoc + tests + patternCard + plan + nearby + learn + safety + disclaimer + actions + '</div>';
+      '<div class="result-two-col">' + doNow + ask + '</div>' + onlineDoc + tests + patternCard + photoSection + plan + nearby + learn + safety + disclaimer + actions + '</div>';
   };
 })();

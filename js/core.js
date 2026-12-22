@@ -316,7 +316,7 @@
     const lang = WA.lang();
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
     document.body.dataset.lang = lang;
-    document.title = lang === 'en' ? 'Weisafety · Stomach symptoms and care guide' : '胃安 · 胃部安全辅助平台';
+    document.title = lang === 'en' ? 'Weisafety · TCM-assisted stomach safety guide' : '胃安 · 胃部安全中医辅助平台';
     if (WA.state.phase !== 'app' || WA.state.screen !== 'emergency' || !WA.state.settings.bigText) document.body.classList.remove('emergency-bigtext');
     if (!WA.state.lang) {
       app.innerHTML = WA.screens.language ? WA.screens.language() : '';

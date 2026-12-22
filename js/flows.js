@@ -239,7 +239,8 @@
 
   function openPhotoGuide(type) {
     const data = {
-      tongue: { title: L('舌象拍摄示例', 'Tongue photo example'), rules: [L('自然光下，脸和舌头都不要背光。', 'Natural light; neither face nor tongue backlit.'), L('舌尖自然伸出约 1/3，不要用力卷或咬。', 'Tongue out about one-third; do not curl or bite it.'), L('不美颜、不滤镜、不喝咖啡后立刻拍。', 'No beauty filter; avoid shooting right after coffee.')] },
+      tongue: { title: L('舌面拍摄示例', 'Tongue surface example'), rules: [L('自然光下，脸和舌头都不要背光。', 'Natural light; neither face nor tongue backlit.'), L('舌尖自然伸出约 1/3，不要用力卷或咬。', 'Tongue out about one-third; do not curl or bite it.'), L('不美颜、不滤镜、不喝咖啡后立刻拍。', 'No beauty filter; avoid shooting right after coffee.')] },
+      tongue_under: { title: L('舌底拍摄示例', 'Tongue underside example'), rules: [L('自然光下，舌头和脸都不要背光。', 'Natural light; neither face nor tongue backlit.'), L('舌尖轻抵上颚，露出舌下。', 'Tip on the roof of the mouth; show the underside.'), L('不美颜、不滤镜。', 'No beauty filter.')] },
       face: { title: L('面部拍摄示例', 'Face photo example'), rules: [L('素颜，正面平视镜头。', 'No make-up; face the camera straight on.'), L('光线均匀，不要只照亮半边脸。', 'Even light; do not light only one side.'), L('不背光，不站在窗户正前方。', 'No backlight; do not stand directly in front of a window.')] },
       hand: { title: L('手掌拍摄示例', 'Palm photo example'), rules: [L('掌心朝上，手指自然张开。', 'Palm up, fingers relaxed.'), L('自然光下拍，不要开美颜。', 'Natural light, no beauty filter.'), L('不要用力按压到发红。', 'Do not press until the palm turns red.')] }
     }[type] || {};
@@ -254,40 +255,28 @@
   WA.camera = { stream: null, target: null, facing: 'environment' };
 
   function cameraMeta(target) {
-    if (target === 'tongue') return { title: L('拍摄舌象', 'Take a tongue photo'), guide: L('自然光，不背光；舌尖自然伸出约 1/3', 'Natural light, not backlit; tongue out about one-third'), frame: 'tongue', facing: 'user' };
-    if (target === 'face') return { title: L('拍摄面部', 'Take a face photo'), guide: L('素颜，正面平视，光线均匀；眼睛对准虚线', 'No make-up; face the camera; even light; eyes on the dashed line'), frame: 'face', facing: 'user' };
-    if (target === 'hand') return { title: L('拍摄手掌', 'Take a palm photo'), guide: L('掌心朝上，手指自然张开；虚线处露出手腕', 'Palm up, fingers relaxed; wrist at the dashed line'), frame: 'hand', facing: 'environment' };
+    if (target === 'tongue') return { title: L('拍摄舌面', 'Take a tongue surface photo'), guide: L('自然光，不背光；舌尖自然伸出约 1/3', 'Natural light, not backlit; tongue out about one-third'), frame: 'none', facing: 'user' };
+    if (target === 'tongue_under') return { title: L('拍摄舌底', 'Take a tongue underside photo'), guide: L('自然光，不背光；舌尖轻抵上颚，露出舌下', 'Natural light, not backlit; tip on the roof of the mouth, show the underside'), frame: 'none', facing: 'user' };
+    if (target === 'face') return { title: L('拍摄面部', 'Take a face photo'), guide: L('素颜，正面平视，光线均匀；眼睛对准虚线', 'No make-up; face the camera; even light; eyes on the dashed line'), frame: 'none', facing: 'user' };
+    if (target === 'hand') return { title: L('拍摄手掌', 'Take a palm photo'), guide: L('掌心朝上，手指自然张开；虚线处露出手腕', 'Palm up, fingers relaxed; wrist at the dashed line'), frame: 'none', facing: 'environment' };
     return { title: L('拍摄病历 / 报告', 'Take a record / report photo'), guide: L('让文字占满画面，避免反光和阴影', 'Fill the frame with text; avoid glare and shadow'), frame: 'doc', facing: 'environment' };
   }
 
 
   /* 取景参考线：让舌 / 面 / 手对准固定位置，拍出来可比、可复核。 */
   function cameraGuide(target) {
-    if (target === 'tongue') {
-      return '<div class="cam-guide" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' +
-        '<text class="g-text" x="200" y="28">' + esc(L('舌尖自然伸出约 1/3', 'Tongue out about one-third')) + '</text>' +
-        '<path class="g-dash" d="M200 92 C158 92 130 120 130 158 C130 196 162 228 200 228 C238 228 270 196 270 158 C270 120 242 92 200 92 Z"/>' +
-        '<path class="g-thin" d="M200 112v92"/>' +
-      '</svg></div>';
-    }
-    if (target === 'face') {
-      return '<div class="cam-guide" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' +
-        '<text class="g-text" x="200" y="28">' + esc(L('正面平视 · 面部居中', 'Face forward · centred')) + '</text>' +
-        '<path class="g-dash" d="M142 138h116"/>' +
-        '<path class="g-thin" d="M200 60v180"/>' +
-      '</svg></div>';
-    }
-    if (target === 'hand') {
-      return '<div class="cam-guide" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' +
-        '<text class="g-text" x="200" y="26">' + esc(L('掌心朝上 · 五指自然张开', 'Palm up · fingers relaxed')) + '</text>' +
-        '<g transform="translate(200 158) scale(1.04) translate(-200 -158)">' +
-          '<path class="g-dash" d="M150 128V70a13 13 0 0 1 26 0v52M176 118V56a13 13 0 0 1 26 0v62M202 120V62a13 13 0 0 1 26 0v58M228 128V78a12 12 0 0 1 24 0v50"/>' +
-          '<path class="g-dash" d="M150 122c-16-8-32-6-40 6-5 8-3 18 5 24l30 22"/>' +
-          '<path class="g-dash" d="M146 128c8 12 18 20 30 24 22 7 46 7 70 0 12-4 20-12 22-24v-22"/>' +
-          '<path class="g-dash" d="M156 152c-4 20-2 40 6 58l6 22h78l6-22c8-18 10-38 6-58"/>' +
-          '<path class="g-dash" d="M164 264h84"/>' +
-        '</g>' +
-      '</svg></div>';
+    const files = { tongue: 'tongue.svg', tongue_under: 'tongue-under.svg', face: 'face.svg', hand: 'hand.svg' };
+    const labels = {
+      tongue: L('舌尖自然伸出约 1/3', 'Tongue out about one-third'),
+      tongue_under: L('舌尖抵上颚，露出舌下', 'Tip on the roof of the mouth; show the underside'),
+      face: L('正面平视 · 面部居中', 'Face forward · centred'),
+      hand: L('掌心朝上 · 五指自然张开', 'Palm up · fingers relaxed')
+    };
+    if (files[target]) {
+      return '<div class="cam-guide" aria-hidden="true">' +
+        '<img class="cam-guide-art" src="assets/cam-guides/' + files[target] + '" alt="">' +
+        '<span class="cam-guide-label">' + esc(labels[target]) + '</span>' +
+      '</div>';
     }
     return '<div class="cam-guide" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">' +
       '<text class="g-text" x="200" y="28">' + esc(L('让文字占满画面', 'Fill the frame with text')) + '</text>' +
@@ -296,6 +285,7 @@
       '<text class="g-sub" x="200" y="282">' + esc(L('避免反光、阴影和手指遮挡', 'Avoid glare, shadow and fingers')) + '</text>' +
     '</svg></div>';
   }
+
 
   function stopCameraStream() {
     if (WA.camera && WA.camera.stream) {
@@ -401,7 +391,7 @@
 
   WA.openCamera = openCamera;
 
-  function applyCameraImage(dataUrl, target, ocrDataUrl) {
+  function applyCameraImage(dataUrl, target, ocrDataUrl, thumbDataUrl) {
     if (target === 'record') {
       if (!WA.state.profile.recordsConsent) {
         WA.toast(L('请先勾选“我同意把照片保存在本机”。', 'Please tick the consent box first.'), 'warn');
@@ -413,7 +403,7 @@
         return;
       }
       const record = {
-        id: Date.now(), name: L('病历照片', 'Record photo') + ' ' + ((WA.state.profile.records || []).length + 1), data: dataUrl, ts: Date.now()
+        id: Date.now(), name: L('病历照片', 'Record photo') + ' ' + ((WA.state.profile.records || []).length + 1), data: dataUrl, thumb: thumbDataUrl || dataUrl, ts: Date.now()
       };
       WA.state.profile.records = (WA.state.profile.records || []).concat(record);
       WA.save();
@@ -427,7 +417,7 @@
       return;
     }
     if (!WA.state.mild.photos) WA.state.mild.photos = {};
-    WA.state.mild.photos[target] = { data: dataUrl, name: target + '-' + Date.now() + '.jpg', ts: Date.now() };
+    WA.state.mild.photos[target] = { data: dataUrl, thumb: thumbDataUrl || dataUrl, name: target + '-' + Date.now() + '.jpg', ts: Date.now() };
     WA.closeModal();
     refreshPreserveScroll();
     WA.toast(L('照片已保存在本机。', 'Photo saved on this device.'), 'success');
@@ -459,7 +449,15 @@
       octx.drawImage(video, 0, 0, ocrCanvas.width, ocrCanvas.height);
       ocrData = ocrCanvas.toDataURL('image/jpeg', 0.9);
     }
-    applyCameraImage(data, target, ocrData);
+    const thumbMax = 480;
+    const thumbScale = Math.min(1, thumbMax / Math.max(video.videoWidth, video.videoHeight));
+    const thumbCanvas = document.createElement('canvas');
+    thumbCanvas.width = Math.round(video.videoWidth * thumbScale);
+    thumbCanvas.height = Math.round(video.videoHeight * thumbScale);
+    const thumbCtx = thumbCanvas.getContext('2d');
+    thumbCtx.drawImage(video, 0, 0, thumbCanvas.width, thumbCanvas.height);
+    const thumbData = thumbCanvas.toDataURL('image/jpeg', 0.6);
+    applyCameraImage(data, target, ocrData, thumbData);
   }
 
   function handleCameraFile(event) {
@@ -469,17 +467,23 @@
     const target = WA.camera.target;
     const isRecord = target === 'record';
     compressImage(file, isRecord ? 1200 : 900, isRecord ? 0.75 : 0.72).then(function (data) {
+      return compressImage(file, 480, 0.6).then(function (thumb) {
+        return { data: data, thumb: thumb };
+      }, function () {
+        return { data: data, thumb: data };
+      });
+    }).then(function (result) {
       if (!isRecord) {
         input.value = '';
-        applyCameraImage(data, target);
+        applyCameraImage(result.data, target, result.data, result.thumb);
         return;
       }
       return compressImage(file, 2000, 0.9).then(function (ocrData) {
         input.value = '';
-        applyCameraImage(data, target, ocrData);
+        applyCameraImage(result.data, target, ocrData, result.thumb);
       }, function () {
         input.value = '';
-        applyCameraImage(data, target, data);
+        applyCameraImage(result.data, target, result.data, result.thumb);
       });
     }).catch(function () {
       input.value = '';
@@ -1152,6 +1156,19 @@
       return;
     }
 
+    const resultPhoto = event.target.closest('img[data-result-photo]');
+    if (resultPhoto) {
+      event.preventDefault();
+      WA.openModal({
+        title: resultPhoto.getAttribute('alt') || L('照片', 'Photo'),
+        kicker: L('PHOTO', 'PHOTO'),
+        wide: true,
+        body: '<img class="result-photo-large" src="' + esc(resultPhoto.src) + '" alt="">',
+        actions: [{ label: L('关闭', 'Close'), style: 'btn-ghost' }]
+      });
+      return;
+    }
+
     const trigger = event.target.closest('[data-action]');
     if (!trigger) return;
     const action = trigger.dataset.action;
@@ -1712,7 +1729,13 @@
     const file = input.files && input.files[0];
     if (!file || !type) return;
     compressImage(file, 900, 0.72).then(function (data) {
-      WA.state.mild.photos[type] = { data: data, name: file.name, ts: Date.now() };
+      return compressImage(file, 480, 0.6).then(function (thumb) {
+        return { data: data, thumb: thumb };
+      }, function () {
+        return { data: data, thumb: data };
+      });
+    }).then(function (result) {
+      WA.state.mild.photos[type] = { data: result.data, thumb: result.thumb, name: file.name, ts: Date.now() };
       input.value = '';
       refreshPreserveScroll();
       WA.toast(L('照片已保存在本机。', 'Photo saved on this device.'), 'success');
@@ -1736,13 +1759,14 @@
       return;
     }
     compressImage(file, 1200, 0.75).then(function (data) {
-      return compressImage(file, 2000, 0.9).then(function (ocrData) {
-        return { data: data, ocrData: ocrData };
-      }, function () {
-        return { data: data, ocrData: data };
+      return Promise.all([
+        compressImage(file, 2000, 0.9).then(function (ocrData) { return ocrData; }, function () { return data; }),
+        compressImage(file, 480, 0.6).then(function (thumb) { return thumb; }, function () { return data; })
+      ]).then(function (results) {
+        return { data: data, ocrData: results[0], thumb: results[1] };
       });
     }).then(function (result) {
-      const record = { id: Date.now(), name: file.name || L('病历照片', 'Record photo'), data: result.data, ts: Date.now() };
+      const record = { id: Date.now(), name: file.name || L('病历照片', 'Record photo'), data: result.data, thumb: result.thumb, ts: Date.now() };
       WA.state.profile.records = (WA.state.profile.records || []).concat(record);
       input.value = '';
       WA.save();

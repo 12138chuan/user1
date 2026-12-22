@@ -803,6 +803,7 @@ body[data-lang="en"] .mild-hero h1 { font-family: var(--font-en); font-weight: 8
 .emotion-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 9px; padding: 9px 10px; border-radius: 10px; background: var(--green-pale); color: var(--muted); font-size: 9.5px; line-height: 1.5; }
 .emotion-note .icon { width: 14px; height: 14px; color: var(--green); margin-top: 1px; }
 .photo-grid { display: grid; gap: 10px; }
+.photo-tip { margin: 6px 0 12px; }
 .photo-card { padding: 12px; border-radius: 18px; background: var(--paper-2); border: 1px solid var(--line); }
 .photo-card-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
 .photo-icon { width: 28px; height: 28px; border-radius: 9px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; }
@@ -1104,6 +1105,11 @@ body[data-lang="en"] .rc-head h2 { font-family: var(--font-en); font-weight: 800
 .ask-list li { display: flex; gap: 7px; align-items: flex-start; color: var(--ink-soft); font-size: 10.5px; line-height: 1.55; }
 .q-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--amber-soft); color: var(--amber-deep); display: grid; place-items: center; font-size: 10px; font-weight: 800; flex: 0 0 auto; }
 .result-card .text-link { margin-top: 8px; }
+.result-photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.result-photo { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+.result-photo img { display: block; width: 100%; height: 160px; object-fit: contain; background: var(--paper-3); cursor: zoom-in; }
+.result-photo figcaption { padding: 5px 7px; font-size: 9px; color: var(--muted); text-align: center; }
+.result-photo-large { display: block; width: 100%; max-height: 72vh; object-fit: contain; border-radius: 12px; background: #171512; }
 .result-inline-note { display: flex; gap: 6px; align-items: flex-start; margin-top: 9px; padding: 8px; border-radius: 8px; background: var(--amber-pale); color: var(--amber-deep); font-size: 9px; line-height: 1.5; }
 .result-inline-note .icon { width: 13px; height: 13px; margin-top: 1px; }
 .tests-row { margin-top: 9px; padding: 12px 14px; border-radius: 14px; background: var(--paper-2); border: 1px solid var(--line); }
@@ -1370,6 +1376,7 @@ body[data-lang="en"] .modal-head h2 { font-family: var(--font-en); font-weight: 
 .camera-frame.face { width: 58%; height: 80%; border-radius: 50% / 46%; }
 .camera-frame.hand { width: 48%; height: 80%; border-radius: 26px; }
 .camera-frame.doc { width: 82%; height: 78%; border-radius: 8px; }
+.camera-frame.none { display: none; }
 .camera-loading { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 9px; padding: 18px; background: rgba(20, 18, 15, .7); color: #fff; font-size: 11px; text-align: center; }
 .camera-spinner { width: 22px; height: 22px; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
 .camera-status { min-height: 16px; color: var(--red-deep); font-size: 10.5px; line-height: 1.45; }
@@ -1432,7 +1439,7 @@ body.big-text .el-address { font-size: 20px; }
   .quick-card small { white-space: normal; }
   .mild-outline { grid-template-columns: 1fr 1fr; }
   .mild-outline > div:last-child { grid-column: 1 / span 2; }
-  .photo-grid { grid-template-columns: repeat(3, 1fr); }
+  .photo-grid { grid-template-columns: 1fr 1fr; }
   .photo-preview img { height: 120px; }
   .record-grid { grid-template-columns: repeat(4, 1fr); }
   .article-grid { grid-template-columns: 1fr 1fr; }
@@ -1622,6 +1629,8 @@ body.big-text .el-address { font-size: 20px; }
 /* ---------- 拍照参考线 ---------- */
 .cam-guide { position: absolute; inset: 0; pointer-events: none; }
 .cam-guide svg { width: 100%; height: 100%; display: block; }
+.cam-guide-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .65)) drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+.cam-guide-label { position: absolute; left: 10px; right: 10px; top: 8px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.15; text-shadow: 0 0 3px rgba(0, 0, 0, .75), 0 1px 2px rgba(0, 0, 0, .55); }
 .cam-guide .g-line { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: 2.2; stroke-linejoin: round; }
 .cam-guide .g-soft { fill: rgba(255, 255, 255, .07); stroke: rgba(255, 255, 255, .55); stroke-width: 1.4; }
 .cam-guide .g-dash { fill: none; stroke: rgba(255, 255, 255, .8); stroke-width: 1.6; stroke-dasharray: 8 8; }
